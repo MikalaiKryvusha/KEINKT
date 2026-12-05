@@ -46,7 +46,7 @@ is baked into the file too — no npm, nothing fetched at run time. Nothing you 
 | Tool | What it does | State |
 |---|---|---|
 | **KEINKT Calibrator** | Measures how your e-ink screen really shows grays, from phone photos, and gives the reader a correction curve | **1.0.0** — [open](https://mikalaikryvusha.github.io/KEINKT/calibrator/) |
-| **KEINKT Image Editor** | Crops and prepares pictures and sleep screens for the reader's screen | planned |
+| **KEINKT Image Editor** | Crops and prepares pictures for the reader's screen | [planned](plans/01_EPIC_image_editor.md) |
 
 ### KEINKT Calibrator
 
@@ -95,8 +95,9 @@ of 256 numbers, so other firmwares can adopt it.
 
 ### KEINKT Image Editor
 
-Planned: crop to the screen, tone for the measured panel curve, preview as the reader shows it, save a file the reader
-opens as is. It replaces the command-line scripts used so far.
+The first version will let you frame a photo, preview it in e-ink grayscale and save a sleep-screen BMP for
+the Xteink X4 Pro running KCCP-mama. The plan includes verifying the export on the reader.
+[Image Editor plan](plans/01_EPIC_image_editor.md)
 
 ### Development
 
@@ -104,8 +105,12 @@ opens as is. It replaces the command-line scripts used so far.
 - `node calibrator/test.mjs` — the core on synthetic photos with a known panel response: straight, rotated, upside down
   with perspective, tilted with uneven light, small in the frame, night mode, manual marks, both card kinds, several
   photos with shot-to-shot spread, the second iteration from a check photo, the check deviation.
-- `calibrator/design/flow-map.html` — screens and flows of the tool, laid out with
-  [KUIPS](https://github.com/MikalaiKryvusha/KUIPS) from the page itself.
+- Calibrator screens and flows captured from the page with [KUIPS](https://github.com/MikalaiKryvusha/KUIPS).
+  [Desktop](calibrator/design/flow-map.html) · [Tablet](calibrator/design/flow-map-tablet.html) · [Phone](calibrator/design/flow-map-phone.html)
+- With Node.js 20 or later, run `npm ci` to install KUIPS 1.3.1, then `npx playwright install chromium` to capture screens.
+  From the project root, run `npx kuips check --root calibrator` for the desktop sheet. For a phone
+  or tablet sheet, pass its manifest via `--manifest` and its HTML via `--out`, both relative to `calibrator/`.
+  Use the same options with `npx kuips shoot` to capture new frames and with `npx kuips build` to generate the sheet.
 
 ### Licence
 
@@ -153,8 +158,8 @@ MIT — see [LICENSE](LICENSE).
 
 | Инструмент | Что делает | Состояние |
 |---|---|---|
-| **KEINKT Calibrator** | Измеряет по фото, как ваш e-ink экран на самом деле показывает серые тона, и даёт читалке кривую поправки | **1.0.0** — [открыть](https://mikalaikryvusha.github.io/KEINKT/calibrator/) |
-| **KEINKT Image Editor** | Кроп и подготовка картинок и заставок под экран читалки | в планах |
+| **KEINKT Calibrator** | Измеряет по фото, как ваш e-ink экран показывает серые тона, и даёт читалке кривую поправки | **1.0.0** — [открыть](https://mikalaikryvusha.github.io/KEINKT/calibrator/) |
+| **KEINKT Image Editor** | Кадрирует и готовит картинки под экран читалки | [в планах](plans/01_EPIC_image_editor.md) |
 
 ### KEINKT Calibrator
 
@@ -183,8 +188,8 @@ MIT — see [LICENSE](LICENSE).
    на карте памяти (на Mac скрытые файлы показывает `⌘⇧.`; для передачи по Wi-Fi включите **Показать скрытые файлы**
    в настройках прошивки),
    и поставьте галочку в **Калибровке экрана**: кривая читается с карты в этот момент (если галочка стояла — снимите
-   и поставьте снова).
-5. По желанию, вторая итерация: откройте тот же калибровочный экран — уже с поправкой — сфотографируйте, и страница
+   и поставьте её вновь).
+5. Для второй итерации откройте калибровочный экран с поправкой и сфотографируйте его. Страница
    покажет, насколько ровно легли тона, и уточнит кривую по этому фото. На заново открытой странице перетащите вместе
    с фото файл кривой с карты.
 
@@ -203,8 +208,9 @@ MIT — see [LICENSE](LICENSE).
 
 ### KEINKT Image Editor
 
-В планах: кроп под экран, тон под измеренную кривую панели, предпросмотр как на читалке, сохранение файла, который
-читалка открывает как есть. Заменит скрипты командной строки, которыми картинки готовились до сих пор.
+В первой версии можно будет выбрать кадр, посмотреть фото в серых тонах e-ink и сохранить BMP-заставку
+для Xteink X4 Pro с прошивкой KCCP-mama. В план входит проверка сохранённых заставок на читалке.
+[План редактора](plans/01_EPIC_image_editor.md)
 
 ### Разработка
 
@@ -212,8 +218,12 @@ MIT — see [LICENSE](LICENSE).
 - `node calibrator/test.mjs` — ядро на синтетических фото с известной кривой панели: прямо, боком, вверх ногами с
   перспективой, под наклоном с неровным светом, мелко в кадре, ночной режим, ручные метки, оба вида карточки, несколько
   фото с разбросом между снимками, вторая итерация по проверочному фото, отклонение проверки.
-- `calibrator/design/flow-map.html` — экраны и переходы инструмента, разложенные [KUIPS](https://github.com/MikalaiKryvusha/KUIPS)
-  по самой странице.
+- Экраны и переходы калибратора, снятые с рабочей страницы с помощью [KUIPS](https://github.com/MikalaiKryvusha/KUIPS).
+  [Компьютер](calibrator/design/flow-map.html) · [Планшет](calibrator/design/flow-map-tablet.html) · [Телефон](calibrator/design/flow-map-phone.html)
+- С Node.js 20 или новее установите KUIPS 1.3.1 командой `npm ci`, затем Chromium командой `npx playwright install chromium`.
+  Из корня проекта запустите `npx kuips check --root calibrator`, чтобы проверить лист для компьютера. Для листа
+  телефона или планшета укажите путь к манифесту в `--manifest` и путь к HTML в `--out` относительно `calibrator/`.
+  С теми же параметрами `npx kuips shoot` снимет кадры, а `npx kuips build` соберёт лист.
 
 ### Лицензия
 

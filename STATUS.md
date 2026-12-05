@@ -12,7 +12,10 @@ use Russian. The public README is bilingual.
   256-value curve from the embedded example.
 - KAIF 2.10 is installed from the stable release. Details and registration checks are in the
   [field report](reports/KAIF_UPDATES/KEINKT_KAIF_2.10_INSTALL_REPORT.md).
-- KUIPS project setup and the Image Editor epic are the next work under `GOAL.md`.
+- KUIPS 1.3.1 is installed as a development dependency. Desktop, phone and tablet Calibrator sheets each passed
+  `kuips check` with zero findings and loaded all ten frames in offline Chromium.
+- The [Image Editor epic](plans/01_EPIC_image_editor.md) starts with [verification of the KCCP-mama output contract](plans/02_epic01_recon_kccp_mama_contract.md).
+  The first release is scoped to the single-photo workflow. Collection processing is assessed after device acceptance.
 
 ## Carry-over backlog
 

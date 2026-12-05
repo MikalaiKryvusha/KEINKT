@@ -87,5 +87,6 @@ class: claim-before-evidence
 **Result:** the demo exported a 256-value `panel_curve.txt` with zero page errors.
 **Lesson:** check a standalone tool's download path in the browser as well as running its core tests.
 **Repro:** `node calibrator/test.mjs`, then open `calibrator/index.html` offline, run the embedded example and download the curve.
+none-cheap: The core suite runs on Node alone. An automated offline download check needs a Chromium installation for this separate verification.
 **Trigger:** changes to the deployment or the Calibrator page.
 **Not for:** testing rendering on physical e-ink panels.

@@ -24,7 +24,7 @@
    "name": "Начало",
    "address": "#top",
    "note": "Зачем калибровка, что изменится, что нужно, приватность; шаги 1–5 навигацией",
-   "file": "design/flow-map/screens/start.webp",
+   "file": "design/flow-map-phone/screens/start.webp",
    "x": 380,
    "y": 260
   },
@@ -33,7 +33,7 @@
    "name": "1. Открыть карточку",
    "address": "#s1",
    "note": "Настройки → Экран → Калибровка экрана: экран картинок / книг; запасной путь — файлом",
-   "file": "design/flow-map/screens/card.webp",
+   "file": "design/flow-map-phone/screens/card.webp",
    "x": 1000,
    "y": 260,
    "height": 1150
@@ -43,7 +43,7 @@
    "name": "2. Как снимать",
    "address": "#s2",
    "note": "Пять условий «так / не так»: подсветка, тема, свет, блик, наклон",
-   "file": "design/flow-map/screens/shoot.webp",
+   "file": "design/flow-map-phone/screens/shoot.webp",
    "x": 1620,
    "y": 260,
    "height": 2000
@@ -53,7 +53,7 @@
    "name": "3. Загрузка фото",
    "address": "#s3",
    "note": "Перетащить / выбрать / пример; подсказка про HEIC",
-   "file": "design/flow-map/screens/upload.webp",
+   "file": "design/flow-map-phone/screens/upload.webp",
    "x": 380,
    "y": 3128
   },
@@ -62,7 +62,7 @@
    "name": "Результат: готово",
    "address": "#demo-ok",
    "note": "Найденная карточка, график, полосы без/с поправкой, «Скачать panel_curve.txt»",
-   "file": "design/flow-map/screens/ok.webp",
+   "file": "design/flow-map-phone/screens/ok.webp",
    "x": 1000,
    "y": 3128,
    "height": 1750
@@ -72,7 +72,7 @@
    "name": "Результат с замечаниями",
    "address": "#demo-warn",
    "note": "Наклон / неровный свет: годно, с советом переснять",
-   "file": "design/flow-map/screens/warn.webp",
+   "file": "design/flow-map-phone/screens/warn.webp",
    "x": 1620,
    "y": 5746,
    "height": 1600
@@ -82,7 +82,7 @@
    "name": "Ошибка: ночной режим",
    "address": "#demo-night",
    "note": "Карточка светлым по тёмному — выключить ночной режим и переснять",
-   "file": "design/flow-map/screens/night.webp",
+   "file": "design/flow-map-phone/screens/night.webp",
    "x": 380,
    "y": 5746
   },
@@ -91,7 +91,7 @@
    "name": "Ручные метки",
    "address": "#demo-manual",
    "note": "Метки не нашлись: четыре клика по угловым меткам",
-   "file": "design/flow-map/screens/manual.webp",
+   "file": "design/flow-map-phone/screens/manual.webp",
    "x": 1000,
    "y": 5746,
    "height": 1150
@@ -101,7 +101,7 @@
    "name": "4–5. Установить и проверить",
    "address": "#s4",
    "note": "Файл в корень, галочка в «Калибровке экрана», усыпить-разбудить; проверка тем же экраном",
-   "file": "design/flow-map/screens/install.webp",
+   "file": "design/flow-map-phone/screens/install.webp",
    "x": 1620,
    "y": 3128,
    "height": 1350
@@ -111,7 +111,7 @@
    "name": "Проверка: результат",
    "address": "#demo-check",
    "note": "Карточка с поправкой: насколько ровно легли тона",
-   "file": "design/flow-map/screens/check.webp",
+   "file": "design/flow-map-phone/screens/check.webp",
    "x": 2240,
    "y": 3128,
    "height": 1650
