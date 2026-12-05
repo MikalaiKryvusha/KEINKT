@@ -7,34 +7,26 @@ use Russian. The public README is bilingual.
 
 ## Current state
 
+- [KEINKT 2.0.0](https://github.com/MikalaiKryvusha/KEINKT/releases/tag/v2.0.0) is published from `cf64c23`
+  with bilingual notes and one standalone Editor HTML asset. [Image Editor on GitHub Pages](https://mikalaikryvusha.github.io/KEINKT/image-editor/)
+  serves the same bytes as the release asset.
 - Calibrator 1.0.0 is live on [GitHub Pages](https://mikalaikryvusha.github.io/KEINKT/calibrator/).
-  `node calibrator/test.mjs` passed all 12 scenarios on Node.js 24.15.0. An offline Chrome run downloaded the
-  256-value curve from the embedded example.
+  `node calibrator/test.mjs` passed all 12 scenarios on Node.js 24.15.0.
 - KAIF 2.10 is installed from the stable release. Details and registration checks are in the
   [field report](reports/KAIF_UPDATES/KEINKT_KAIF_2.10_INSTALL_REPORT.md).
-- KUIPS 1.3.1 is installed as a development dependency. Desktop, phone and tablet Calibrator sheets each passed
-  `kuips check` with zero findings and loaded all ten frames in offline Chromium.
-- The [Image Editor epic](plans/01_EPIC_image_editor.md) starts with [verification of the KCCP-mama output contract](plans/02_epic01_recon_kccp_mama_contract.md).
-  The owner specified a gallery, per-photo crop and tone suggestions, and one batch export into a folder.
-  The owner approved the gallery flow for the MVP. The prototype uses local family photos under
-  `image-editor/design/` and offers Russian and English, dark and light themes, and a ±10° straightening slider.
-  Desktop and phone checks in offline Chromium confirmed theme and language persistence, a mouse and
-  touch drag, and opaque 800×480 and 480×800 previews at the angle limits.
-  The KUIPS mockup demonstrates the batch states. The [standalone Editor](image-editor/index.html)
-  now renders and writes real BMPs.
-  The owner reviews the Editor in KUIPS. The local KEINKT project opens at
-  `http://127.0.0.1:4747/p/keinkt/image-editor/design/flow-map.html` and lists the desktop and phone
-  sheets in Russian and dark theme, a desktop light theme sheet in English, and three Calibrator sheets.
-  The dark surfaces match the Calibrator and primary controls use the KEINKT icon's pink.
-  The standalone Editor implementation follows the approved flow.
+- The [Image Editor epic](plans/01_EPIC_image_editor.md) covers the gallery, straightening and batch export.
   Applying a crop opens tone correction and preselects the adaptive KCCP Krinik filter.
+- KUIPS 1.3.1 is installed as a development dependency. The local sheet is
+  `http://127.0.0.1:4747/p/keinkt/image-editor/design/flow-map.html`. The two editor layouts, light-theme English
+  layout and private sample images live locally under `image-editor/design/`.
 
-## Autonomous MVP work
+## Next session
 
-1. Complete. [KCCP-mama BMP reference](reports/01_image_editor_bmp_reference.md) verified in four simulator cases.
-2. Complete. [The crop, tone and BMP pipeline](plans/03_epic01_mvp_processing.md) passed the core tests.
-3. Complete. [Offline gallery and batch export](reports/02_image_editor_mvp.md) passed local browser and simulator checks.
-4. Pending. [Native folder and real-reader checks](plans/05_epic01_mvp_reader_acceptance.md).
+1. Follow [native folder and real-reader acceptance](plans/05_epic01_mvp_reader_acceptance.md).
+   Confirm the actual dialog writes BMPs to a chosen desktop folder, then assess representative photos on KCCP-mama.
+2. Editor build and regression commands are `node image-editor/build.mjs --check`,
+   `node --test image-editor/tests/processing.test.mjs` and `node image-editor/tests/editor-smoke.mjs`.
+   The [verification report](reports/02_image_editor_mvp.md) records browser and simulator evidence.
 
 ## Carry-over backlog
 

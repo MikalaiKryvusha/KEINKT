@@ -41,5 +41,5 @@
   and `.kimi-code/skills/`. The source and mirrors had CRLF on disk. KAIF's byte comparison against
   regenerated text reported drift. KEINKT pins canonical and mirrored `SKILL.md` files, along with
   Roo command mirrors, to LF in `.gitattributes`.
-- The owner approved the 18 Codex hook registrations. `node .kaif/hooks/codex-context.mjs --alive`
+- The owner reported «включил 18 хуков». `node .kaif/hooks/codex-context.mjs --alive`
   returned `No KAIF Codex hook observed in this thread.` A live event remains unverified.

@@ -18,3 +18,15 @@
   the graphite values from the Calibrator and pink `#FF1A8C` from the KEINKT icon.
 
 The local candidate is ready for the [native folder and real-reader checks](../plans/05_epic01_mvp_reader_acceptance.md).
+
+## Release follow-up
+
+[KEINKT 2.0.0](https://github.com/MikalaiKryvusha/KEINKT/releases/tag/v2.0.0) was published on
+2026-12-06 Minsk time at `cf64c23`. The source and release HTML both carry version `2.0.0`.
+Seven core cases passed, including a check that the adaptive KCCP Krinik filter maps an identical
+midtone differently in dark and bright crops. The browser test checked immediate tone view,
+default selection and persistence of a manually selected alternative. The browser's BMPs passed
+all four simulator cases after the filter change.
+
+The public download and GitHub Pages HTML matched SHA-256
+`babf638d5dc5c17a8df222dd89ad62e08460ce2dc6a2c1fd3746f34a3d2020c2`.

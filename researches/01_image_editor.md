@@ -95,8 +95,8 @@ keeps the e-reader aspect ratio fixed, and constrains the crop to the rotated so
 
 ## Adaptive KCCP Krinik
 
-The owner asked to open tone correction immediately after applying the crop and preselect the filter
-named **KCCP Krinik**. It follows the original Oblivion sleep-screen recipe's sequence of levels,
+The owner asked to open tone correction after applying the crop («после того, как выполнено кадрирование - нужно открывать выбор тонокореции.»)
+and named the filter «KCCP Krinik». It follows the original Oblivion sleep-screen recipe's sequence of levels,
 local contrast, gamma, highlight roll-off and shadow lift. Fixed strengths from the historic
 `--recipe5` serve as a reference. The filter derives fresh settings from the retained crop's
 luminance percentiles and applies the existing near-neutral color balance when a cast is detected.

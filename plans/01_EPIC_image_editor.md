@@ -1,13 +1,13 @@
 # KEINKT Image Editor — crop and prepare sleep-screen photos
 
-**Created** 2026-12-05 · **Parent** [GOAL.md](../GOAL.md) · **Status** Gallery flow approved for the MVP · **Outward** Standalone browser tool
+**Created** 2026-12-05 · **Parent** [GOAL.md](../GOAL.md) · **Status** Released in 2.0.0, device acceptance pending · **Outward** Standalone browser tool
 
 ## Goal and acceptance
 
 Prepare a collection of family photos as Xteink X4 Pro sleep screens through an offline gallery.
 On 2026-12-06 the owner specified a plus card for adding images, an applied crop and suggested tone
 recipe for each photo, and one batch action that saves the results into the selected output folder.
-The owner approved the gallery as the MVP and asked for the Calibrator language pattern, two themes
+The owner approved the gallery as the MVP («хорошо как MVP.») and asked for the Calibrator language pattern, two themes
 with the Calibrator dark palette as the default, and a draggable rotation scale in either direction.
 The final mockup approval allows implementation work to begin.
 Verify that the selected framing and grayscale treatment survive transfer to KCCP-mama.

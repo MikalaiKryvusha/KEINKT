@@ -80,6 +80,16 @@
 
 ## Entries
 
+### EXP-0003 · 2026-12-06 · ✅ · #release #windows
+class: etalon-from-dirty-tree
+**Context:** Prepare the standalone Image Editor attachment from a clean Windows clone.
+**Tried / did:** Rebuilt the HTML in a checkout with the default Windows line-ending conversion.
+**Result:** Git flagged the regenerated HTML as modified while its normalized diff was empty. Pinning the generated HTML to LF made a fresh rebuild leave the checkout clean.
+**Lesson:** Pin a byte-identical release file's line endings and check its hash after downloading the attached asset.
+**Repro:** Run `node image-editor/build.mjs` and `git status --short -- image-editor/index.html` in a fresh checkout. Expect no status line.
+**Trigger:** Preparing or updating the standalone Image Editor attachment.
+mechanized: `.gitattributes`
+
 ### EXP-0002 · 2026-12-06 · ✅ · #kccp #editor #simulator
 class: claim-before-evidence
 **Context:** Verify the Image Editor's landscape and portrait BMPs in KCCP-mama.
