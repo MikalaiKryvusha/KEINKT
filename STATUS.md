@@ -24,12 +24,13 @@ use Russian. The public README is bilingual.
   The owner reviews the Editor in KUIPS. The local KEINKT project opens at
   `http://127.0.0.1:4747/p/keinkt/image-editor/design/flow-map.html` and lists the desktop and phone
   sheets in Russian and dark theme, a desktop light theme sheet in English, and three Calibrator sheets.
-  The dark palette now shares the Calibrator colors. The standalone Editor implementation follows the approved flow.
+  The dark surfaces match the Calibrator and primary controls use the KEINKT icon's pink.
+  The standalone Editor implementation follows the approved flow.
 
 ## Autonomous MVP work
 
-1. Establish and verify the KCCP-mama BMP reference in the local simulator.
-2. Implement the shared crop and tone renderer and BMP encoder against those references.
+1. Complete. [KCCP-mama BMP reference](reports/01_image_editor_bmp_reference.md) verified in four simulator cases.
+2. Active. [Implement the shared crop and tone renderer and BMP encoder](plans/03_epic01_mvp_processing.md) against those references.
 3. Implement and verify the offline gallery and batch writing on a temporary output directory.
 4. Prepare the real-reader acceptance check when the local checks pass.
 
