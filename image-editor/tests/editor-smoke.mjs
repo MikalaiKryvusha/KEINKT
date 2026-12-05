@@ -86,6 +86,13 @@ try {
       input.dispatchEvent(new Event('input'));
     }, degrees);
     await page.locator('#apply-crop').click();
+    await page.locator('#view-tone').waitFor();
+    const firstFilter = page.locator('#recipe-choices button').first();
+    assert.equal(await firstFilter.getAttribute('data-recipe'), 'kccp');
+    assert.equal(await firstFilter.getAttribute('aria-pressed'), 'true');
+    assert.equal(await firstFilter.locator('strong').textContent(), 'KCCP Krinik');
+    if (index === 2) await page.locator('[data-recipe=neutral]').click();
+    await page.locator('#apply-tone').click();
     await page.locator('#view-gallery').waitFor();
   }
 
@@ -102,6 +109,11 @@ try {
   await page.locator('#view-tone').waitFor();
   assert.equal(await page.locator('#preview').evaluate(el => el.width), 800);
   await page.locator('[data-recipe=kccp]').click();
+  await page.locator('#apply-tone').click();
+  await page.locator('#view-gallery').waitFor();
+  await page.locator('.card').nth(2).locator('.actions button').nth(1).click();
+  await page.locator('#view-tone').waitFor();
+  assert.equal(await page.locator('[data-recipe=neutral]').getAttribute('aria-pressed'), 'true');
   await page.locator('#apply-tone').click();
   await page.locator('#view-gallery').waitFor();
 

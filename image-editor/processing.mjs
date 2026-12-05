@@ -111,11 +111,11 @@ function stretchLevels(gray, lowCut, highCut) {
   return gray.map(value => Math.round(clamp((value - low) * 255 / (high - low), 0, 255)));
 }
 
-function liftShadows(value) {
+function liftShadows(value, strength = .5) {
   const limit = .35;
   if (value >= limit) return value;
   const position = value / limit;
-  return limit * (.5 * position + .5 * position ** .6);
+  return limit * ((1 - strength) * position + strength * position ** .6);
 }
 
 function softenHighlights(value, start, strength) {
@@ -142,18 +142,35 @@ function blurAxis(input, output, width, height, radius, vertical) {
   }
 }
 
-function prepareKccp(gray, width, height) {
-  const levels = stretchLevels(gray, .003, 0);
+function prepareKrinik(gray, width, height) {
+  const bins = histogram(gray);
+  const toneAt = fraction => percentile(bins, gray.length, fraction) / 255;
+  const low = toneAt(.1);
+  const mid = toneAt(.5);
+  const high = toneAt(.9);
+
+  // Keep the original recipe's stages. Derive their strengths from the retained crop.
+  const shadows = clamp((.34 - low) / .30, 0, 1);
+  const highlights = clamp((high - .68) / .29, 0, 1);
+  const haze = clamp((.66 - (high - low)) / .50, 0, 1);
+  const gamma = clamp(1.05 + (mid - .42) * .74 + highlights * .18 - shadows * .19, .82, 1.4);
+  const lift = .08 + shadows * .66;
+  const highlightStart = clamp(high - .12, .62, .82);
+  const rolloff = .10 + highlights * .82;
+  const clarity = .12 + haze * .52;
+  const black = Math.min(toneAt(.01), .07);
+  const white = Math.max(toneAt(.995), .92);
+  const levels = gray.map(value => Math.round(255 * clamp((value / 255 - black) / (white - black), 0, 1)));
   const blurred = Float32Array.from(levels);
   const buffer = new Float32Array(blurred.length);
-  // Approximate Pillow's Gaussian UnsharpMask at radius 40 with three separable box passes.
+  // Approximate the KCCP dehaze radius with three separable box passes.
   for (const radius of [39, 39, 40]) {
     blurAxis(blurred, buffer, width, height, radius, false);
     blurAxis(buffer, blurred, width, height, radius, true);
   }
   return levels.map((value, i) => {
-    const clear = clamp(value + .64 * (value - blurred[i]), 0, 255) / 255;
-    return Math.round(255 * liftShadows(softenHighlights(clear ** 1.3, .78, 1)));
+    const clear = clamp(value + clarity * (value - blurred[i]), 0, 255) / 255;
+    return Math.round(255 * liftShadows(softenHighlights(clear ** gamma, highlightStart, rolloff), lift));
   });
 }
 
@@ -163,7 +180,7 @@ export function prepareTone(gray, width, height, recipe) {
     case 'contrast': return stretchLevels(gray, .01, .01);
     case 'shadows': return gray.map(value => Math.round(255 * liftShadows(value / 255)));
     case 'lights': return gray.map(value => Math.round(255 * softenHighlights(value / 255, .68, .7)));
-    case 'kccp': return prepareKccp(gray, width, height);
+    case 'kccp': return prepareKrinik(gray, width, height);
     default: throw new TypeError('Unknown tone recipe: ' + recipe);
   }
 }

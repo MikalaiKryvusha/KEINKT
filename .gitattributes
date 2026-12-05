@@ -1,3 +1,6 @@
 # KAIF compares canonical skills and generated mirrors as text.
 **/SKILL.md text eol=lf
 .roo/commands/*.md text eol=lf
+
+# Preserve the standalone release artifact's bytes across checkouts.
+/image-editor/index.html text eol=lf

@@ -169,7 +169,7 @@ async function importPhoto(file) {
     return {
       file, id: crypto.randomUUID(), thumbnail: canvas.toDataURL('image/webp', .82),
       settings: { orientation: bitmap.width >= bitmap.height ? 'wide' : 'tall', x: .5, y: .5, zoom: 100, angle: 0 },
-      recipe: 'auto', state: 'pending', ready: false
+      recipe: 'kccp', state: 'pending', ready: false
     };
   } finally {
     bitmap.close();
@@ -187,7 +187,8 @@ function capture(bitmap, settings) {
 
 function adjustedGray(data, recipe) {
   if (recipe === 'balance') return data.balance ? luminance(data.rgba, data.balance) : data.gray;
-  return prepareTone(data.gray, data.width, data.height, recipe);
+  const gray = recipe === 'kccp' && data.balance ? luminance(data.rgba, data.balance) : data.gray;
+  return prepareTone(gray, data.width, data.height, recipe);
 }
 
 function renderEink(canvas, data, recipe) {
@@ -403,11 +404,11 @@ $('#apply-crop').addEventListener('click', () => {
   const prepared = capture(image, draft);
   current.settings = draft;
   current.ready = true;
-  current.recipe = 'auto';
+  current.recipe = 'kccp';
   current.suggestion = suggestTone(prepared.gray, prepared.balance);
   resetOutput(current);
   updateThumbnail(current, prepared);
-  location.hash = 'gallery';
+  location.hash = 'tone/' + current.id;
 });
 $('#apply-tone').addEventListener('click', () => {
   if (current.recipe !== tone) resetOutput(current);

@@ -27,6 +27,7 @@ use Russian. The public README is bilingual.
   sheets in Russian and dark theme, a desktop light theme sheet in English, and three Calibrator sheets.
   The dark surfaces match the Calibrator and primary controls use the KEINKT icon's pink.
   The standalone Editor implementation follows the approved flow.
+  Applying a crop opens tone correction and preselects the adaptive KCCP Krinik filter.
 
 ## Autonomous MVP work
 

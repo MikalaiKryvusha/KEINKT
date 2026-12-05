@@ -1,5 +1,6 @@
 {
   "name": "keinkt",
+  "version": "2.0.0",
   "scripts": {
     "kaif:version": "node .kaif/kaif-core.mjs version",
     "kaif:check": "node .kaif/kaif-core.mjs check",

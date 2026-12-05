@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="keinkt-version" content="2.0.0">
 <title>Фото для читалки · KEINKT</title>
 <style>
 :root {
@@ -203,9 +204,9 @@ figcaption { font-size:13px; }
       <aside class="panel">
         <section><h2 data-i18n="toneMethod">Как подготовить тона</h2>
           <div class="choices" id="recipe-choices">
+            <button type="button" class="choice" data-recipe="kccp"><strong data-i18n="kccp">KCCP Krinik</strong><small data-i18n="kccpDetail">Адаптивная коррекция теней, светов и контраста</small></button>
             <button type="button" class="choice" data-recipe="auto"><strong id="recipe-title"></strong><small id="recipe-note"></small></button>
             <button type="button" class="choice" data-recipe="neutral"><span data-i18n="neutral">Базовый серый</span><small data-i18n="neutralDetail">Сохранить распределение тонов</small></button>
-            <button type="button" class="choice" data-recipe="kccp"><span data-i18n="kccp">KCCP «A + тени +»</span><small data-i18n="kccpDetail">Для кадров с яркими светами и глубокой тенью</small></button>
           </div>
         </section>
         <button type="button" class="button primary" id="apply-tone" data-i18n="applyTone">Применить тона</button>
@@ -344,11 +345,11 @@ function stretchLevels(gray, lowCut, highCut) {
   return gray.map(value => Math.round(clamp((value - low) * 255 / (high - low), 0, 255)));
 }
 
-function liftShadows(value) {
+function liftShadows(value, strength = .5) {
   const limit = .35;
   if (value >= limit) return value;
   const position = value / limit;
-  return limit * (.5 * position + .5 * position ** .6);
+  return limit * ((1 - strength) * position + strength * position ** .6);
 }
 
 function softenHighlights(value, start, strength) {
@@ -375,18 +376,35 @@ function blurAxis(input, output, width, height, radius, vertical) {
   }
 }
 
-function prepareKccp(gray, width, height) {
-  const levels = stretchLevels(gray, .003, 0);
+function prepareKrinik(gray, width, height) {
+  const bins = histogram(gray);
+  const toneAt = fraction => percentile(bins, gray.length, fraction) / 255;
+  const low = toneAt(.1);
+  const mid = toneAt(.5);
+  const high = toneAt(.9);
+
+  // Keep the original recipe's stages. Derive their strengths from the retained crop.
+  const shadows = clamp((.34 - low) / .30, 0, 1);
+  const highlights = clamp((high - .68) / .29, 0, 1);
+  const haze = clamp((.66 - (high - low)) / .50, 0, 1);
+  const gamma = clamp(1.05 + (mid - .42) * .74 + highlights * .18 - shadows * .19, .82, 1.4);
+  const lift = .08 + shadows * .66;
+  const highlightStart = clamp(high - .12, .62, .82);
+  const rolloff = .10 + highlights * .82;
+  const clarity = .12 + haze * .52;
+  const black = Math.min(toneAt(.01), .07);
+  const white = Math.max(toneAt(.995), .92);
+  const levels = gray.map(value => Math.round(255 * clamp((value / 255 - black) / (white - black), 0, 1)));
   const blurred = Float32Array.from(levels);
   const buffer = new Float32Array(blurred.length);
-  // Approximate Pillow's Gaussian UnsharpMask at radius 40 with three separable box passes.
+  // Approximate the KCCP dehaze radius with three separable box passes.
   for (const radius of [39, 39, 40]) {
     blurAxis(blurred, buffer, width, height, radius, false);
     blurAxis(buffer, blurred, width, height, radius, true);
   }
   return levels.map((value, i) => {
-    const clear = clamp(value + .64 * (value - blurred[i]), 0, 255) / 255;
-    return Math.round(255 * liftShadows(softenHighlights(clear ** 1.3, .78, 1)));
+    const clear = clamp(value + clarity * (value - blurred[i]), 0, 255) / 255;
+    return Math.round(255 * liftShadows(softenHighlights(clear ** gamma, highlightStart, rolloff), lift));
   });
 }
 
@@ -396,7 +414,7 @@ export function prepareTone(gray, width, height, recipe) {
     case 'contrast': return stretchLevels(gray, .01, .01);
     case 'shadows': return gray.map(value => Math.round(255 * liftShadows(value / 255)));
     case 'lights': return gray.map(value => Math.round(255 * softenHighlights(value / 255, .68, .7)));
-    case 'kccp': return prepareKccp(gray, width, height);
+    case 'kccp': return prepareKrinik(gray, width, height);
     default: throw new TypeError('Unknown tone recipe: ' + recipe);
   }
 }
@@ -494,8 +512,8 @@ const copy = {
   contrastDetail: ['Добавить различия между светлым и тёмным', 'Increase separation between light and dark areas'],
   balance: ['Смягчить цветной оттенок', 'Soften the color cast'],
   balanceDetail: ['Выровнять каналы по близким к серому участкам перед переводом в серые тона', 'Balance the color channels using near-neutral areas before converting to grayscale'],
-  kccp: ['KCCP «A + тени +»', 'KCCP A + Shadows'],
-  kccpDetail: ['Для кадров с яркими светами и глубокой тенью', 'For photos with bright highlights and deep shadows'],
+  kccp: ['KCCP Krinik', 'KCCP Krinik'],
+  kccpDetail: ['Адаптивная коррекция теней, светов и контраста', 'Adaptive correction for shadows, highlights and contrast'],
   recommended: ['Рекомендуем · {name}', 'Recommended · {name}'],
   applyTone: ['Применить тона', 'Apply tones'],
   bmpLead: ['Сохранение заставок в формате BMP', 'Save sleep screens as BMP files'],
@@ -704,7 +722,7 @@ async function importPhoto(file) {
     return {
       file, id: crypto.randomUUID(), thumbnail: canvas.toDataURL('image/webp', .82),
       settings: { orientation: bitmap.width >= bitmap.height ? 'wide' : 'tall', x: .5, y: .5, zoom: 100, angle: 0 },
-      recipe: 'auto', state: 'pending', ready: false
+      recipe: 'kccp', state: 'pending', ready: false
     };
   } finally {
     bitmap.close();
@@ -722,7 +740,8 @@ function capture(bitmap, settings) {
 
 function adjustedGray(data, recipe) {
   if (recipe === 'balance') return data.balance ? luminance(data.rgba, data.balance) : data.gray;
-  return prepareTone(data.gray, data.width, data.height, recipe);
+  const gray = recipe === 'kccp' && data.balance ? luminance(data.rgba, data.balance) : data.gray;
+  return prepareTone(gray, data.width, data.height, recipe);
 }
 
 function renderEink(canvas, data, recipe) {
@@ -938,11 +957,11 @@ $('#apply-crop').addEventListener('click', () => {
   const prepared = capture(image, draft);
   current.settings = draft;
   current.ready = true;
-  current.recipe = 'auto';
+  current.recipe = 'kccp';
   current.suggestion = suggestTone(prepared.gray, prepared.balance);
   resetOutput(current);
   updateThumbnail(current, prepared);
-  location.hash = 'gallery';
+  location.hash = 'tone/' + current.id;
 });
 $('#apply-tone').addEventListener('click', () => {
   if (current.recipe !== tone) resetOutput(current);

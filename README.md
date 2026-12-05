@@ -46,11 +46,11 @@ is baked into the file too — no npm, nothing fetched at run time. Nothing you 
 | Tool | What it does | State |
 |---|---|---|
 | **KEINKT Calibrator** | Measures how your e-ink screen really shows grays, from phone photos, and gives the reader a correction curve | **1.0.0** — [open](https://mikalaikryvusha.github.io/KEINKT/calibrator/) |
-| **KEINKT Image Editor** | Crops, straightens and prepares a collection of sleep screens | [MVP in testing](plans/01_EPIC_image_editor.md) |
+| **KEINKT Image Editor** | Crops, straightens and prepares a collection of sleep screens | **2.0.0** — [open](https://mikalaikryvusha.github.io/KEINKT/image-editor/) |
 
 ### KEINKT Calibrator
 
-**Open it in the browser: [https://mikalaikryvusha.github.io/KEINKT/calibrator/](https://mikalaikryvusha.github.io/KEINKT/calibrator/)** — or download `KEINKT-Calibrator-1.0.0.html` from [Releases](../../releases) and
+**Open it in the browser: [https://mikalaikryvusha.github.io/KEINKT/calibrator/](https://mikalaikryvusha.github.io/KEINKT/calibrator/)** — or download `KEINKT-Calibrator-1.0.0.html` from [release 1.0.0](../../releases/tag/v1.0.0) and
 open it offline.
 
 <p align="center">
@@ -95,10 +95,15 @@ of 256 numbers, so other firmwares can adopt it.
 
 ### KEINKT Image Editor
 
-Add PNG and JPEG files to the gallery with the plus card. Set each crop and rotation, review the
-suggested tones, then choose a folder and select **Process**. The editor writes one BMP sleep screen per
-photo for Xteink X4 Pro with KCCP-mama. Open `image-editor/index.html` in desktop Chrome or Edge to work offline.
-[Image Editor plan](plans/01_EPIC_image_editor.md)
+Open the [Image Editor](https://mikalaikryvusha.github.io/KEINKT/image-editor/) in desktop Chrome or Edge.
+To work offline, download [KEINKT-Image-Editor-2.0.0.html](../../releases/download/v2.0.0/KEINKT-Image-Editor-2.0.0.html)
+and open the downloaded file.
+
+1. Add PNG and JPEG files to the gallery with **+**. Frame each photo and straighten it with the rotation slider.
+2. Select **Apply crop** to open tone adjustments. **KCCP Krinik** is selected first and adapts to the shadows, highlights and contrast of the crop.
+3. Choose an output folder and select **Process**. The editor writes one BMP per photo for Xteink X4 Pro with KCCP-mama.
+
+For sequential or random sleep screens, copy the BMPs into the `sleep` folder on the reader's memory card.
 
 ### Development
 
@@ -162,11 +167,11 @@ MIT — see [LICENSE](LICENSE).
 | Инструмент | Что делает | Состояние |
 |---|---|---|
 | **KEINKT Calibrator** | Измеряет по фото, как ваш e-ink экран показывает серые тона, и даёт читалке кривую поправки | **1.0.0** — [открыть](https://mikalaikryvusha.github.io/KEINKT/calibrator/) |
-| **KEINKT Image Editor** | Кадрирует, поворачивает и готовит подборку заставок | [MVP на проверке](plans/01_EPIC_image_editor.md) |
+| **KEINKT Image Editor** | Кадрирует, поворачивает и готовит подборку заставок | **2.0.0** — [открыть](https://mikalaikryvusha.github.io/KEINKT/image-editor/) |
 
 ### KEINKT Calibrator
 
-**Открыть в браузере: [https://mikalaikryvusha.github.io/KEINKT/calibrator/](https://mikalaikryvusha.github.io/KEINKT/calibrator/)** — или скачайте `KEINKT-Calibrator-1.0.0.html` со страницы [Releases](../../releases) и
+**Открыть в браузере: [https://mikalaikryvusha.github.io/KEINKT/calibrator/](https://mikalaikryvusha.github.io/KEINKT/calibrator/)** — или скачайте `KEINKT-Calibrator-1.0.0.html` из [выпуска 1.0.0](../../releases/tag/v1.0.0) и
 открывайте без интернета.
 
 <p align="center">
@@ -211,10 +216,15 @@ MIT — see [LICENSE](LICENSE).
 
 ### KEINKT Image Editor
 
-Добавьте PNG и JPEG в галерею через карточку «+». Выставьте кадр и угол поворота для каждого фото, проверьте
-предложенные тона, затем выберите папку и нажмите **Выполнить**. Для каждого фото редактор запишет BMP-заставку
-для Xteink X4 Pro с KCCP-mama. Откройте `image-editor/index.html` в настольном Chrome или Edge для работы без интернета.
-[План редактора](plans/01_EPIC_image_editor.md)
+Откройте [редактор](https://mikalaikryvusha.github.io/KEINKT/image-editor/) в настольном Chrome или Edge.
+Для работы без интернета скачайте [KEINKT-Image-Editor-2.0.0.html](../../releases/download/v2.0.0/KEINKT-Image-Editor-2.0.0.html)
+и откройте скачанный файл.
+
+1. Добавьте PNG и JPEG в галерею через **+**. Выставьте кадр каждого фото и поправьте поворот ползунком.
+2. Нажмите **Применить кадр**, чтобы перейти к тонокоррекции. Первым выбран **KCCP Krinik**. Фильтр подстраивается под тени, света и контраст кадра.
+3. Выберите выходную папку и нажмите **Выполнить**. Редактор запишет по одному BMP для каждого фото под Xteink X4 Pro с KCCP-mama.
+
+Для показа заставок по очереди или в случайном порядке скопируйте BMP в папку `sleep` на карте памяти читалки.
 
 ### Разработка
 

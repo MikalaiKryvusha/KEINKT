@@ -89,3 +89,24 @@ test('the real tone transforms preserve endpoints and change the intended range'
   assert.notDeepEqual(results, gray);
   assert.deepEqual(results, prepareTone(gray, 7, 1, 'kccp'));
 });
+
+test('KCCP Krinik adapts an identical midtone to the overall crop', () => {
+  const width = 400;
+  const height = 400;
+  const center = 200 * width + 200;
+  function withSurround(tone) {
+    const image = new Uint8Array(width * height).fill(tone);
+    for (let y = 75; y < 325; y++) image.fill(120, y * width + 75, y * width + 325);
+    image.fill(0, 0, 1000);
+    image.fill(255, image.length - 1000);
+    return image;
+  }
+  // Both crops share endpoints and the center's entire blur neighborhood.
+  const dark = prepareTone(withSurround(24), width, height, 'kccp');
+  const bright = prepareTone(withSurround(230), width, height, 'kccp');
+  assert.ok(dark[center] >= bright[center] + 10, 'the dark crop should retain a brighter middle tone');
+  for (const result of [dark, bright]) {
+    assert.equal(result[0], 0);
+    assert.equal(result.at(-1), 255);
+  }
+});

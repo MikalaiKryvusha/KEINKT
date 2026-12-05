@@ -92,3 +92,15 @@ keeps the e-reader aspect ratio fixed, and constrains the crop to the rotated so
 [Apple Photos](https://support.apple.com/en-ca/guide/iphone/iph0f3ebb1dd/ios) ·
 [Lightroom](https://helpx.adobe.com/lightroom/desktop/edit-photos/crop-rotate-geometry.html) ·
 [Snapseed](https://support.google.com/snapseed/answer/3111713?hl=en)
+
+## Adaptive KCCP Krinik
+
+The owner asked to open tone correction immediately after applying the crop and preselect the filter
+named **KCCP Krinik**. It follows the original Oblivion sleep-screen recipe's sequence of levels,
+local contrast, gamma, highlight roll-off and shadow lift. Fixed strengths from the historic
+`--recipe5` serve as a reference. The filter derives fresh settings from the retained crop's
+luminance percentiles and applies the existing near-neutral color balance when a cast is detected.
+The approximate e-ink preview and continuous grayscale export share this transform.
+[KCCP reference code](https://github.com/MikalaiKryvusha/Krinik-Custom-CrossPoint/blob/main/tools/sleep_image.py) ·
+[ImageMagick histogram stretching](https://usage.imagemagick.org/color_mods/) ·
+[darktable tone mapping](https://docs.darktable.org/usermanual/5.8/en/module-reference/processing-modules/filmic-rgb/)

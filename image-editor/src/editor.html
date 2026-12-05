@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="keinkt-version" content="__KEINKT_VERSION__">
 <title>Фото для читалки · KEINKT</title>
 <!-- EDITOR_STYLE -->
 
@@ -74,9 +75,9 @@
       <aside class="panel">
         <section><h2 data-i18n="toneMethod">Как подготовить тона</h2>
           <div class="choices" id="recipe-choices">
+            <button type="button" class="choice" data-recipe="kccp"><strong data-i18n="kccp">KCCP Krinik</strong><small data-i18n="kccpDetail">Адаптивная коррекция теней, светов и контраста</small></button>
             <button type="button" class="choice" data-recipe="auto"><strong id="recipe-title"></strong><small id="recipe-note"></small></button>
             <button type="button" class="choice" data-recipe="neutral"><span data-i18n="neutral">Базовый серый</span><small data-i18n="neutralDetail">Сохранить распределение тонов</small></button>
-            <button type="button" class="choice" data-recipe="kccp"><span data-i18n="kccp">KCCP «A + тени +»</span><small data-i18n="kccpDetail">Для кадров с яркими светами и глубокой тенью</small></button>
           </div>
         </section>
         <button type="button" class="button primary" id="apply-tone" data-i18n="applyTone">Применить тона</button>

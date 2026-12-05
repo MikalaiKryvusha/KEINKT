@@ -1,8 +1,10 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const read = file => readFileSync(new URL(file, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+const { version } = JSON.parse(read('../package.json'));
 const icon = Buffer.from(read('../design/icon/keinkt-icon.svg')).toString('base64');
 const html = read('src/editor.html')
+  .replace('__KEINKT_VERSION__', version)
   .replace('__KEINKT_ICON__', 'data:image/svg+xml;base64,' + icon)
   .replace('<!-- EDITOR_STYLE -->', () => '<style>\n' + read('src/editor.css') + '</style>')
   .replace('<!-- EDITOR_SCRIPT -->', () => {
