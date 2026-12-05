@@ -1,0 +1,3 @@
+# KAIF compares canonical skills and generated mirrors as text.
+**/SKILL.md text eol=lf
+.roo/commands/*.md text eol=lf
