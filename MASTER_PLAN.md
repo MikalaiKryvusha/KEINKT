@@ -9,10 +9,12 @@ Give e-ink readers small offline browser tools that work with KCCP on the Xteink
 
 1. **Project foundation.** Deploy KAIF 2.10, verify the released Calibrator workflow, equip KEINKT with KUIPS
    for design work, and publish the current project documentation on GitHub.
-2. **Image Editor for sleep screens.** Establish the KCCP-mama output contract. Design crop, tone and preview,
-   then implement an offline editor and verify exports on the target firmware.
-3. **Workflow for collections.** Evaluate batch preparation against the owner's collection after the
-   single-image flow works. Retain per-image framing where it matters for group photos.
+2. **Image Editor gallery for sleep screens.** Establish the KCCP-mama output contract. Design an offline
+   gallery with per-photo crop and tone suggestions, then implement one batch action for saving to a folder.
+   The approved MVP adds Russian and English, light and dark themes with dark as the default,
+   and a fine-angle straightening slider in the crop view.
+3. **Collection acceptance.** Verify exports on KCCP-mama and exercise the family collection. Preserve each
+   framing, test the tone recipes on representative photos and check recovery after an interrupted export.
 
 ## Guiding principles
 

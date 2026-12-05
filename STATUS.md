@@ -15,7 +15,23 @@ use Russian. The public README is bilingual.
 - KUIPS 1.3.1 is installed as a development dependency. Desktop, phone and tablet Calibrator sheets each passed
   `kuips check` with zero findings and loaded all ten frames in offline Chromium.
 - The [Image Editor epic](plans/01_EPIC_image_editor.md) starts with [verification of the KCCP-mama output contract](plans/02_epic01_recon_kccp_mama_contract.md).
-  The first release is scoped to the single-photo workflow. Collection processing is assessed after device acceptance.
+  The owner specified a gallery, per-photo crop and tone suggestions, and one batch export into a folder.
+  The owner approved the gallery flow for the MVP. The prototype uses local family photos under
+  `image-editor/design/` and offers Russian and English, dark and light themes, and a ±10° straightening slider.
+  Desktop and phone checks in offline Chromium confirmed theme and language persistence, a mouse and
+  touch drag, and opaque 800×480 and 480×800 previews at the angle limits.
+  The mockup demonstrates the batch states. Device rendering and BMP output are implementation work.
+  The owner reviews the Editor in KUIPS. The local KEINKT project opens at
+  `http://127.0.0.1:4747/p/keinkt/image-editor/design/flow-map.html` and lists the desktop and phone
+  sheets in Russian and dark theme, a desktop light theme sheet in English, and three Calibrator sheets.
+  The dark palette now shares the Calibrator colors. The standalone Editor implementation follows the approved flow.
+
+## Autonomous MVP work
+
+1. Establish and verify the KCCP-mama BMP reference in the local simulator.
+2. Implement the shared crop and tone renderer and BMP encoder against those references.
+3. Implement and verify the offline gallery and batch writing on a temporary output directory.
+4. Prepare the real-reader acceptance check when the local checks pass.
 
 ## Carry-over backlog
 

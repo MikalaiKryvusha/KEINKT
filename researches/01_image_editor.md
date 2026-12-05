@@ -43,8 +43,52 @@ or otherwise publishable test images for automated and KUIPS work.
 
 ## Implications and open choices
 
-Start with one image at a time so a person can position faces and details inside the frame.
-Design the crop and preview with long, wide and tall fixtures. Use a neutral export with one
-firmware correction pass as the proposed first profile. Establish the KCCP-mama reference before
-claiming preview parity. The preferred default orientation and appearance of family photos
-belong to device acceptance. Evaluate shared settings and batch export after single-image acceptance.
+The owner's gallery keeps each image's crop and tone recipe and has one action to write the collection.
+Analyze the retained crop to detect compressed contrast, deep shadows, bright clipping and strong
+channel imbalance before choosing an image-specific recipe. Validate recommendations on actual
+family photos, a scene with bright sky and a deep-shadow reference. Use the target renderer for the
+physical e-ink comparison.
+
+## KCCP references for the gallery
+
+- **Measure the panel.** KEINKT rectifies photos of the card, normalizes against black and white
+  reference planes and measures 33 tones. It estimates the inverse response as a 256-entry curve.
+  Multiple card photos can contribute to one estimate. [Calibrator core](../calibrator/index.html)
+- **Prepare the source image.** KCCP's recorded «A + тени +» recipe uses gamma 1.3, highlight roll-off
+  above 0.78 with strength 1.0, dehaze 0.8 and shadow lift 0.5. The recipe is a candidate for
+  suitable scenes. Test it against gentler options on family portraits. In KCCP-mama the firmware
+  owns the panel correction and dithering. [KCCP reference code](https://github.com/MikalaiKryvusha/Krinik-Custom-CrossPoint/blob/main/tools/sleep_image.py)
+- **Compare photos of the physical screen.** The 2026-11-07 Ayleid ruins comparison rectified all four
+  display photographs and applied a common per-channel affine transform based on shared white and black
+  references. This procedure compares the device output. The gallery's recommendation operates on an
+  individual input crop. [KCCP comparison notes](https://github.com/MikalaiKryvusha/Krinik-Custom-CrossPoint/blob/main/researches/2026-11-07_calibration_photo_comparison.md)
+- **Write the output folder.** Check folder-picker support in the intended desktop browser and test
+  cancellation and write failures. The browser requests user authorization for a selected directory.
+  [MDN directory picker](https://developer.mozilla.org/en-US/docs/Web/API/Window/showDirectoryPicker)
+
+## Implementation boundaries
+
+- The local KCCP source reads the BMP header before selecting the sleep orientation. A firmware build
+  with **By Image** uses the BMP dimensions to choose portrait or landscape. A fixed orientation
+  follows the device setting. Verify both on the mama simulator and record the actual reader build
+  before relying on mixed-orientation batches. The 24-bit path passes continuous tones to the firmware
+  converter, which applies the loaded picture curve and produces the dithered screen cache.
+- Offline Chromium 159 exposed `showDirectoryPicker()` on the local HTML file in a secure context.
+  That probe covered API presence. A separate browser smoke test must select a temporary output folder
+  through a user action, write via `createWritable()`, close the writable stream and independently
+  reopen the saved BMP. Establish support for the release's actual entry points before documenting it.
+  [MDN directory picker](https://developer.mozilla.org/en-US/docs/Web/API/Window/showDirectoryPicker) ·
+  [MDN writable file streams](https://developer.mozilla.org/en-US/docs/Web/API/FileSystemFileHandle/createWritable)
+- Gallery state stores a crop center, angle, scale and orientation per original. Preview and export
+  use the same crop and creative tone settings. The optional e-ink simulation belongs to the preview
+  path. Decode and encode a bounded number of images at a time for the 98-photo collection.
+
+## Fine-angle straightening
+
+Apple Photos places straightening in Crop and displays the adjusted angle beside the slider.
+Lightroom uses a straightening slider and offers a grid for reference. Snapseed documents a
+fine rotation range from −10° to +10°. The KEINKT mockup uses that range with a centered scale,
+keeps the e-reader aspect ratio fixed, and constrains the crop to the rotated source.
+[Apple Photos](https://support.apple.com/en-ca/guide/iphone/iph0f3ebb1dd/ios) ·
+[Lightroom](https://helpx.adobe.com/lightroom/desktop/edit-photos/crop-rotate-geometry.html) ·
+[Snapseed](https://support.google.com/snapseed/answer/3111713?hl=en)
