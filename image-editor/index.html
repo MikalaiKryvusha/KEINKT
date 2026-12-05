@@ -1,0 +1,1041 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Фото для читалки · KEINKT</title>
+<style>
+:root {
+  color-scheme:dark;
+  --primary:#ff1a8c; --primary-ink:#0d0d0d; --primary-hover:#ff5fb0;
+  --focus:var(--primary); --selection-line:var(--primary);
+  /* Calibrator surfaces with accents from the KEINKT icon. */
+  --bg:#121516; --paper:#1b1f20; --ink:#e8ecec; --muted:#a3acae; --link:#ff5fb0; --line:#2e3537; --error:#ff8a80;
+  --soft:#242b2d; --ready-ink:#e8ecec; --pending-bg:#242b2d; --pending-ink:#f0b350;
+  --border-hover:#667679;
+  --tile-bg:#1b1f20; --tile-hover:#242b2d; --tile-border:#485357; --tile-icon:#242b2d;
+  --photo-bg:#121516; --stage-bg:#1b1f20; --crop-mask:#10141569;
+}
+:root[data-theme="light"] {
+  color-scheme:light;
+  --bg:#f5f2ea; --paper:#fffcf6; --ink:#242922; --muted:#64675e; --link:#a9135b; --line:#d9d4c8; --error:#963f2c;
+  --soft:#f4e9ed; --ready-ink:#3b3035; --pending-bg:#f3e5d6; --pending-ink:#6b3d25;
+  --border-hover:#9e8e94;
+  --tile-bg:#fffcf6; --tile-hover:#fbf0f3; --tile-border:#ad8796; --tile-icon:#f4e9ed;
+  --photo-bg:#282f28; --stage-bg:#242b25; --crop-mask:#141b135e;
+}
+* { box-sizing:border-box; }
+body { margin:0; color:var(--ink); background:var(--bg); font:15px/1.5 "Segoe UI",sans-serif; }
+[hidden] { display:none !important; }
+a { color:inherit; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focus-visible { outline:3px solid var(--focus); outline-offset:3px; }
+h1,h2,h3,p,figure { margin:0; }
+h1 { font:normal clamp(40px,5.4vw,82px)/1 Georgia,serif; letter-spacing:-.05em; }
+h2 { font-size:17px; }
+h3 { font-size:16px; }
+button,input,select { font:inherit; }
+button { cursor:pointer; }
+header { background:var(--paper); border-bottom:1px solid var(--line); }
+.top,main { width:min(1220px,calc(100% - 88px)); margin:auto; }
+.top { height:63px; display:flex; align-items:center; justify-content:space-between; color:var(--muted); font-size:13px; }
+.brand { display:flex; gap:9px; align-items:center; color:var(--ink); text-decoration:none; font-size:16px; font-weight:800; letter-spacing:.1em; }
+.brand img { width:27px; height:27px; }
+.preferences { display:flex; gap:7px; }
+.preferences select { background:var(--paper); color:var(--ink); border:1px solid var(--line); border-radius:7px; padding:5px 7px; }
+main { margin-top:35px; margin-bottom:28px; }
+.heading,.section-head,.batchbar,.row { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+.heading { align-items:end; }
+.lede { color:var(--muted); margin:10px 0 25px; }
+.section-head { border-top:1px solid var(--line); padding:15px 0 12px; }
+.section-head span { color:var(--muted); font-size:14px; }
+.gallery { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:15px; }
+.card,.add-card { border:1px solid var(--line); border-radius:12px; min-width:0; background:var(--paper); }
+.card { overflow:hidden; }
+.card-photo { width:100%; display:block; height:auto; aspect-ratio:5/3; object-fit:cover; background:var(--photo-bg); }
+.card-photo.tall { object-fit:contain; }
+.card-body { padding:14px; display:grid; gap:8px; }
+.card-body h3 { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.meta,.note,.batchbar p { color:var(--muted); font-size:13px; }
+.state { justify-self:start; color:var(--ready-ink); background:var(--soft); border-radius:4px; padding:2px 6px; font-size:12px; font-weight:650; }
+.state.pending { background:var(--pending-bg); color:var(--pending-ink); }
+.add-card { border:1px dashed var(--tile-border); background:var(--tile-bg); color:var(--link); min-height:225px; display:grid; align-content:center; justify-items:center; gap:5px; font-size:16px; }
+.add-card:hover { background:var(--tile-hover); }
+.plus { display:grid; place-items:center; height:48px; width:48px; border:1px solid var(--primary); border-radius:13px; background:var(--tile-icon); font:27px/1 "Segoe UI",sans-serif; }
+.add-card small { color:var(--muted); font-size:13px; }
+.actions { display:flex; flex-wrap:wrap; gap:7px; }
+.button { display:inline-flex; align-items:center; justify-content:center; text-decoration:none; white-space:nowrap; border:1px solid var(--line); background:var(--paper); color:var(--ink); border-radius:7px; padding:9px 13px; font-weight:650; }
+.button.primary { background:var(--primary); color:var(--primary-ink); border-color:var(--primary); }
+.button:hover { border-color:var(--border-hover); }
+.button.primary:hover { background:var(--primary-hover); }
+.button:disabled,.button[aria-disabled=true] { opacity:.54; cursor:default; }
+.batchbar { margin-top:18px; border:1px solid var(--line); border-radius:11px; background:var(--paper); padding:15px 17px; }
+.back { display:inline-block; color:var(--link); margin-bottom:13px; text-underline-offset:3px; font-weight:600; }
+.editor { display:grid; grid-template-columns:minmax(0,1fr) minmax(270px,310px); align-items:start; gap:18px; }
+.stage { display:grid; place-items:center; overflow:hidden; min-height:420px; padding:20px; background:var(--stage-bg); border-radius:12px; }
+.source { position:relative; width:min(100%,var(--width,650px)); line-height:0; cursor:grab; touch-action:none; }
+.source:active { cursor:grabbing; }
+.source canvas { border-radius:0; user-select:none; }
+.outline { position:absolute; box-shadow:0 0 0 1000px var(--crop-mask); border:2px solid #fff9e8; pointer-events:none; }
+.outline::before,.outline::after { content:""; position:absolute; inset:0; }
+.outline::before { left:33.33%; right:33.33%; border-inline:1px solid #fff9e880; }
+.outline::after { top:33.33%; bottom:33.33%; border-block:1px solid #fff9e880; }
+.panel { display:grid; gap:15px; background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:17px; }
+.panel section,.choices { display:grid; gap:8px; }
+.panel section + section { padding-top:14px; border-top:1px solid var(--line); }
+.choice { text-align:left; border:1px solid var(--line); border-radius:7px; padding:8px 10px; background:var(--paper); color:var(--ink); }
+.choice small { display:block; color:var(--muted); font-size:12px; }
+.choice[aria-pressed=true] { border-color:var(--selection-line); background:var(--soft); }
+input[type=range] { width:100%; margin:0; accent-color:var(--primary); }
+.straighten input { display:block; height:26px; }
+.angle-scale { position:relative; height:22px; margin:0 7px; color:var(--muted); font-size:11px; }
+.angle-scale span { position:absolute; transform:translateX(-50%); top:6px; white-space:nowrap; }
+.angle-scale span::before { content:""; position:absolute; top:-5px; left:50%; height:4px; border-left:1px solid currentColor; }
+.angle-scale span:nth-child(1) { left:0; transform:none; }
+.angle-scale span:nth-child(1)::before { left:0; }
+.angle-scale span:nth-child(2) { left:25%; }
+.angle-scale span:nth-child(3) { left:50%; color:var(--ink); }
+.angle-scale span:nth-child(4) { left:75%; }
+.angle-scale span:nth-child(5) { right:0; transform:none; }
+.angle-scale span:nth-child(5)::before { left:auto; right:0; }
+#angle:focus-visible { outline:none; }
+#angle:focus-visible + .angle-scale span { color:var(--link); font-weight:700; }
+#angle-value { font-variant-numeric:tabular-nums; }
+input[type=text],input:not([type]) { width:100%; padding:8px 9px; border:1px solid var(--line); border-radius:7px; background:var(--paper); color:var(--ink); }
+.compare { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.compare figure { display:grid; justify-items:center; align-items:center; gap:8px; border:1px solid var(--line); padding:10px; background:var(--paper); border-radius:12px; }
+canvas { display:block; width:100%; height:auto; border-radius:5px; }
+.compare canvas.tall { width:min(100%,185px); }
+figcaption { font-size:13px; }
+.queue { list-style:none; margin:0; padding:0; }
+.queue li { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; align-items:center; border-top:1px solid var(--line); padding:13px 0; }
+.queue strong { overflow-wrap:anywhere; }
+#error { margin-top:13px; color:var(--error); }
+@media(max-width:850px) {
+  .top,main { width:calc(100% - 28px); }
+  .top { height:51px; }
+  main { margin-top:20px; margin-bottom:18px; }
+  .heading { align-items:start; flex-direction:column; }
+  .heading h1 { font-size:46px; }
+  .lede { margin:7px 0 16px; }
+  .gallery { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+  .add-card { min-height:160px; }
+  .card-body { padding:9px; }
+  .card h3 { font-size:13px; white-space:normal; overflow-wrap:anywhere; }
+  .actions { gap:4px; }
+  .actions .button { padding:5px 7px; font-size:12px; }
+  .editor { grid-template-columns:1fr; gap:10px; }
+  .stage { min-height:0; padding:12px; }
+  .source:has(canvas.tall) { max-width:177px; }
+  .panel { padding:12px; gap:11px; }
+  .panel section + section { padding-top:9px; }
+  .batchbar { padding:12px; align-items:start; }
+  .batchbar .button { white-space:normal; text-align:center; }
+  .compare { gap:7px; }
+  .compare figure { padding:6px; }
+}
+</style>
+
+</head>
+<body>
+<header><div class="top">
+  <a class="brand" href="#gallery"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNTYiIGhlaWdodD0iMjU2IiB2aWV3Qm94PSIwIDAgMjU2IDI1NiI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImJnIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRkY1RkIwIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRkYxQThDIi8+PC9saW5lYXJHcmFkaWVudD4KICAgIDxmaWx0ZXIgaWQ9Imdsb3ciIHg9Ii00MCUiIHk9Ii00MCUiIHdpZHRoPSIxODAlIiBoZWlnaHQ9IjE4MCUiPjxmZUdhdXNzaWFuQmx1ciBzdGREZXZpYXRpb249IjQiIHJlc3VsdD0iYiIvPjxmZU1lcmdlPjxmZU1lcmdlTm9kZSBpbj0iYiIvPjxmZU1lcmdlTm9kZSBpbj0iU291cmNlR3JhcGhpYyIvPjwvZmVNZXJnZT48L2ZpbHRlcj4KICAgIDxmaWx0ZXIgaWQ9InNoYWRvdyIgeD0iLTMwJSIgeT0iLTMwJSIgd2lkdGg9IjE2MCUiIGhlaWdodD0iMTYwJSI+PGZlRHJvcFNoYWRvdyBkeD0iMCIgZHk9IjQiIHN0ZERldmlhdGlvbj0iNSIgZmxvb2QtY29sb3I9IiM1QTAwMzAiIGZsb29kLW9wYWNpdHk9Ii40NSIvPjwvZmlsdGVyPgogIDwvZGVmcz4KICA8cmVjdCB4PSIyMCIgeT0iMjAiIHdpZHRoPSIyMTYiIGhlaWdodD0iMjE2IiByeD0iNTQiIGZpbGw9InVybCgjYmcpIi8+CiAgPHJlY3QgeD0iMjAiIHk9IjIwIiB3aWR0aD0iMjE2IiBoZWlnaHQ9IjIxNiIgcng9IjU0IiBmaWxsPSJub25lIiBzdHJva2U9IiNGRjFBOEMiIHN0cm9rZS13aWR0aD0iNSIgZmlsdGVyPSJ1cmwoI2dsb3cpIi8+CjxyZWN0IHg9Ijc4IiB5PSI0NCIgd2lkdGg9IjEwMCIgaGVpZ2h0PSIxNjgiIHJ4PSIxNiIgZmlsbD0iIzBEMEQwRCIgZmlsdGVyPSJ1cmwoI3NoYWRvdykiLz48Y2lyY2xlIGN4PSIxMjgiIGN5PSIxOTYiIHI9IjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGNUZCMCIgc3Ryb2tlLXdpZHRoPSIyLjUiLz48cmVjdCB4PSI4OCIgeT0iNTYiIHdpZHRoPSI4MCIgaGVpZ2h0PSIxMjQiIHJ4PSIzIiBmaWxsPSIjRjJFRkU2Ii8+PGNpcmNsZSBjeD0iMTAwLjYiIGN5PSI2OC45IiByPSI0LjI1IiBmaWxsPSIjMTExIi8+PGNpcmNsZSBjeD0iMTA5LjciIGN5PSI2OC45IiByPSI0LjI1IiBmaWxsPSIjMTExIi8+PGNpcmNsZSBjeD0iMTE4LjkiIGN5PSI2OC45IiByPSI0LjI1IiBmaWxsPSIjMTExIi8+PGNpcmNsZSBjeD0iMTI4LjAiIGN5PSI2OC45IiByPSI0LjI1IiBmaWxsPSIjMTExIi8+PGNpcmNsZSBjeD0iMTM3LjEiIGN5PSI2OC45IiByPSI0LjI1IiBmaWxsPSIjMTExIi8+PGNpcmNsZSBjeD0iMTQ2LjMiIGN5PSI2OC45IiByPSI0LjI1IiBmaWxsPSIjMTExIi8+PGNpcmNsZSBjeD0iMTU1LjQiIGN5PSI2OC45IiByPSI0LjI1IiBmaWxsPSIjMTExIi8+PGNpcmNsZSBjeD0iMTAwLjYiIGN5PSI3OC43IiByPSIzLjkwIiBmaWxsPSIjMTExIi8+PGNpcmNsZSBjeD0iMTA5LjciIGN5PSI3OC43IiByPSIzLjkwIiBmaWxsPSIjMTExIi8+PGNpcmNsZSBjeD0iMTE4LjkiIGN5PSI3OC43IiByPSIzLjkwIiBmaWxsPSIjMTExIi8+PGNpcmNsZSBjeD0iMTI4LjAiIGN5PSI3OC43IiByPSIzLjkwIiBmaWxsPSIjMTExIi8+PGNpcmNsZSBjeD0iMTM3LjEiIGN5PSI3OC43IiByPSIzLjkwIiBmaWxsPSIjMTExIi8+PGNpcmNsZSBjeD0iMTQ2LjMiIGN5PSI3OC43IiByPSIzLjkwIiBmaWxsPSIjMTExIi8+PGNpcmNsZSBjeD0iMTU1LjQiIGN5PSI3OC43IiByPSIzLjkwIiBmaWxsPSIjMTExIi8+PGNpcmNsZSBjeD0iMTAwLjYiIGN5PSI4OC41IiByPSIzLjU0IiBmaWxsPSIjMTExIi8+PGNpcmNsZSBjeD0iMTA5LjciIGN5PSI4OC41IiByPSIzLjU0IiBmaWxsPSIjMTExIi8+PGNpcmNsZSBjeD0iMTE4LjkiIGN5PSI4OC41IiByPSIzLjU0IiBmaWxsPSIjMTExIi8+PGNpcmNsZSBjeD0iMTI4LjAiIGN5PSI4OC41IiByPSIzLjU0IiBmaWxsPSIjMTExIi8+PGNpcmNsZSBjeD0iMTM3LjEiIGN5PSI4OC41IiByPSIzLjU0IiBmaWxsPSIjMTExIi8+PGNpcmNsZSBjeD0iMTQ2LjMiIGN5PSI4OC41IiByPSIzLjU0IiBmaWxsPSIjMTExIi8+PGNpcmNsZSBjeD0iMTU1LjQiIGN5PSI4OC41IiByPSIzLjU0IiBmaWxsPSIjMTExIi8+PGNpcmNsZSBjeD0iMTAwLjYiIGN5PSI5OC40IiByPSIzLjE4IiBmaWxsPSIjMTExIi8+PGNpcmNsZSBjeD0iMTA5LjciIGN5PSI5OC40IiByPSIzLjE4IiBmaWxsPSIjMTExIi8+PGNpcmNsZSBjeD0iMTE4LjkiIGN5PSI5OC40IiByPSIzLjE4IiBmaWxsPSIjMTExIi8+PGNpcmNsZSBjeD0iMTI4LjAiIGN5PSI5OC40IiByPSIzLjE4IiBmaWxsPSIjMTExIi8+PGNpcmNsZSBjeD0iMTM3LjEiIGN5PSI5OC40IiByPSIzLjE4IiBmaWxsPSIjMTExIi8+PGNpcmNsZSBjeD0iMTQ2LjMiIGN5PSI5OC40IiByPSIzLjE4IiBmaWxsPSIjMTExIi8+PGNpcmNsZSBjeD0iMTU1LjQiIGN5PSI5OC40IiByPSIzLjE4IiBmaWxsPSIjMTExIi8+PGNpcmNsZSBjeD0iMTAwLjYiIGN5PSIxMDguMiIgcj0iMi44MSIgZmlsbD0iIzExMSIvPjxjaXJjbGUgY3g9IjEwOS43IiBjeT0iMTA4LjIiIHI9IjIuODEiIGZpbGw9IiMxMTEiLz48Y2lyY2xlIGN4PSIxMTguOSIgY3k9IjEwOC4yIiByPSIyLjgxIiBmaWxsPSIjMTExIi8+PGNpcmNsZSBjeD0iMTI4LjAiIGN5PSIxMDguMiIgcj0iMi44MSIgZmlsbD0iIzExMSIvPjxjaXJjbGUgY3g9IjEzNy4xIiBjeT0iMTA4LjIiIHI9IjIuODEiIGZpbGw9IiMxMTEiLz48Y2lyY2xlIGN4PSIxNDYuMyIgY3k9IjEwOC4yIiByPSIyLjgxIiBmaWxsPSIjMTExIi8+PGNpcmNsZSBjeD0iMTU1LjQiIGN5PSIxMDguMiIgcj0iMi44MSIgZmlsbD0iIzExMSIvPjxjaXJjbGUgY3g9IjEwMC42IiBjeT0iMTE4LjAiIHI9IjIuNDQiIGZpbGw9IiMxMTEiLz48Y2lyY2xlIGN4PSIxMDkuNyIgY3k9IjExOC4wIiByPSIyLjQ0IiBmaWxsPSIjMTExIi8+PGNpcmNsZSBjeD0iMTE4LjkiIGN5PSIxMTguMCIgcj0iMi40NCIgZmlsbD0iIzExMSIvPjxjaXJjbGUgY3g9IjEyOC4wIiBjeT0iMTE4LjAiIHI9IjIuNDQiIGZpbGw9IiMxMTEiLz48Y2lyY2xlIGN4PSIxMzcuMSIgY3k9IjExOC4wIiByPSIyLjQ0IiBmaWxsPSIjMTExIi8+PGNpcmNsZSBjeD0iMTQ2LjMiIGN5PSIxMTguMCIgcj0iMi40NCIgZmlsbD0iIzExMSIvPjxjaXJjbGUgY3g9IjE1NS40IiBjeT0iMTE4LjAiIHI9IjIuNDQiIGZpbGw9IiMxMTEiLz48Y2lyY2xlIGN4PSIxMDAuNiIgY3k9IjEyNy44IiByPSIyLjA2IiBmaWxsPSIjMTExIi8+PGNpcmNsZSBjeD0iMTA5LjciIGN5PSIxMjcuOCIgcj0iMi4wNiIgZmlsbD0iIzExMSIvPjxjaXJjbGUgY3g9IjExOC45IiBjeT0iMTI3LjgiIHI9IjIuMDYiIGZpbGw9IiMxMTEiLz48Y2lyY2xlIGN4PSIxMjguMCIgY3k9IjEyNy44IiByPSIyLjA2IiBmaWxsPSIjMTExIi8+PGNpcmNsZSBjeD0iMTM3LjEiIGN5PSIxMjcuOCIgcj0iMi4wNiIgZmlsbD0iIzExMSIvPjxjaXJjbGUgY3g9IjE0Ni4zIiBjeT0iMTI3LjgiIHI9IjIuMDYiIGZpbGw9IiMxMTEiLz48Y2lyY2xlIGN4PSIxNTUuNCIgY3k9IjEyNy44IiByPSIyLjA2IiBmaWxsPSIjMTExIi8+PGNpcmNsZSBjeD0iMTAwLjYiIGN5PSIxMzcuNiIgcj0iMS42NyIgZmlsbD0iIzExMSIvPjxjaXJjbGUgY3g9IjEwOS43IiBjeT0iMTM3LjYiIHI9IjEuNjciIGZpbGw9IiMxMTEiLz48Y2lyY2xlIGN4PSIxMTguOSIgY3k9IjEzNy42IiByPSIxLjY3IiBmaWxsPSIjMTExIi8+PGNpcmNsZSBjeD0iMTI4LjAiIGN5PSIxMzcuNiIgcj0iMS42NyIgZmlsbD0iIzExMSIvPjxjaXJjbGUgY3g9IjEzNy4xIiBjeT0iMTM3LjYiIHI9IjEuNjciIGZpbGw9IiMxMTEiLz48Y2lyY2xlIGN4PSIxNDYuMyIgY3k9IjEzNy42IiByPSIxLjY3IiBmaWxsPSIjMTExIi8+PGNpcmNsZSBjeD0iMTU1LjQiIGN5PSIxMzcuNiIgcj0iMS42NyIgZmlsbD0iIzExMSIvPjxjaXJjbGUgY3g9IjEwMC42IiBjeT0iMTQ3LjUiIHI9IjEuMjciIGZpbGw9IiMxMTEiLz48Y2lyY2xlIGN4PSIxMDkuNyIgY3k9IjE0Ny41IiByPSIxLjI3IiBmaWxsPSIjMTExIi8+PGNpcmNsZSBjeD0iMTE4LjkiIGN5PSIxNDcuNSIgcj0iMS4yNyIgZmlsbD0iIzExMSIvPjxjaXJjbGUgY3g9IjEyOC4wIiBjeT0iMTQ3LjUiIHI9IjEuMjciIGZpbGw9IiMxMTEiLz48Y2lyY2xlIGN4PSIxMzcuMSIgY3k9IjE0Ny41IiByPSIxLjI3IiBmaWxsPSIjMTExIi8+PGNpcmNsZSBjeD0iMTQ2LjMiIGN5PSIxNDcuNSIgcj0iMS4yNyIgZmlsbD0iIzExMSIvPjxjaXJjbGUgY3g9IjE1NS40IiBjeT0iMTQ3LjUiIHI9IjEuMjciIGZpbGw9IiMxMTEiLz48Y2lyY2xlIGN4PSIxMDAuNiIgY3k9IjE1Ny4zIiByPSIwLjg0IiBmaWxsPSIjMTExIi8+PGNpcmNsZSBjeD0iMTA5LjciIGN5PSIxNTcuMyIgcj0iMC44NCIgZmlsbD0iIzExMSIvPjxjaXJjbGUgY3g9IjExOC45IiBjeT0iMTU3LjMiIHI9IjAuODQiIGZpbGw9IiMxMTEiLz48Y2lyY2xlIGN4PSIxMjguMCIgY3k9IjE1Ny4zIiByPSIwLjg0IiBmaWxsPSIjMTExIi8+PGNpcmNsZSBjeD0iMTM3LjEiIGN5PSIxNTcuMyIgcj0iMC44NCIgZmlsbD0iIzExMSIvPjxjaXJjbGUgY3g9IjE0Ni4zIiBjeT0iMTU3LjMiIHI9IjAuODQiIGZpbGw9IiMxMTEiLz48Y2lyY2xlIGN4PSIxNTUuNCIgY3k9IjE1Ny4zIiByPSIwLjg0IiBmaWxsPSIjMTExIi8+PC9zdmc+" alt=""> KEINKT</a>
+  <div class="preferences">
+    <select id="lang-select" data-i18n-label="language">
+      <option value="ru">Русский</option>
+      <option value="en">English</option>
+    </select>
+    <select id="theme-select" data-i18n-label="theme">
+      <option value="dark" data-i18n="dark">Тёмная тема</option>
+      <option value="light" data-i18n="light">Светлая тема</option>
+    </select>
+  </div>
+</div></header>
+<main>
+  <section class="view" id="view-gallery">
+    <div class="heading">
+      <div><h1 data-i18n="title">Фото для читалки</h1><p class="lede" data-i18n="lead">Заставки для Xteink X4 Pro · KCCP-mama</p></div>
+    </div>
+    <div class="section-head"><h2 data-i18n="collection">Подборка</h2><span id="status"></span></div>
+    <div class="gallery" id="gallery-list"></div>
+    <div class="batchbar">
+      <div><strong data-i18n="batchTitle">Обработка подборки</strong><p id="batch-note"></p></div>
+      <a class="button primary" href="#batch" id="to-batch" data-i18n="toBatch">К обработке →</a>
+    </div>
+  </section>
+  <section class="view" id="view-crop" hidden>
+    <a class="back" href="#gallery" data-i18n="back">← Подборка</a>
+    <h1 data-i18n="cropTitle">Выставьте кадр</h1><p class="lede" data-name></p>
+    <div class="editor">
+      <div class="stage"><div class="source" id="source" tabindex="0" data-i18n-label="cropArea">
+        <canvas id="photo" aria-hidden="true"></canvas><div class="outline" aria-hidden="true"></div>
+      </div></div>
+      <aside class="panel">
+        <section><h2 data-i18n="orientation">Ориентация экрана</h2>
+          <div class="choices">
+            <button type="button" class="choice" data-orientation="wide"><span data-i18n="landscape">Альбомная</span><small>800 × 480</small></button>
+            <button type="button" class="choice" data-orientation="tall"><span data-i18n="portrait">Книжная</span><small>480 × 800</small></button>
+          </div>
+        </section>
+        <section>
+          <label for="zoom" class="row"><span data-i18n="zoom">Масштаб</span><output id="zoom-value">100%</output></label>
+          <input type="range" id="zoom" min="100" max="190" value="100">
+          <button type="button" class="button" id="center" data-i18n="center">По центру</button>
+        </section>
+        <section>
+          <label for="angle" class="row"><span data-i18n="rotation">Поворот</span><output id="angle-value">0°</output></label>
+          <div class="straighten">
+            <input type="range" id="angle" min="-10" max="10" step="0.1" value="0">
+            <div class="angle-scale" aria-hidden="true"><span>−10°</span><span>−5°</span><span>0°</span><span>+5°</span><span>+10°</span></div>
+          </div>
+        </section>
+        <button type="button" class="button primary" id="apply-crop" data-i18n="applyCrop">Применить кадр</button>
+      </aside>
+    </div>
+  </section>
+  <section class="view" id="view-tone" hidden>
+    <a class="back" href="#gallery" data-i18n="back">← Подборка</a>
+    <h1 data-i18n="toneTitle">Тона для E‑Ink</h1><p class="lede" data-name></p>
+    <div class="editor">
+      <div class="compare">
+        <figure><canvas id="original" data-i18n-label="original"></canvas><figcaption data-i18n="original">Исходный кадр</figcaption></figure>
+        <figure><canvas id="preview" data-i18n-label="preview"></canvas><figcaption data-i18n="preview">Предпросмотр E‑Ink</figcaption></figure>
+      </div>
+      <aside class="panel">
+        <section><h2 data-i18n="toneMethod">Как подготовить тона</h2>
+          <div class="choices" id="recipe-choices">
+            <button type="button" class="choice" data-recipe="auto"><strong id="recipe-title"></strong><small id="recipe-note"></small></button>
+            <button type="button" class="choice" data-recipe="neutral"><span data-i18n="neutral">Базовый серый</span><small data-i18n="neutralDetail">Сохранить распределение тонов</small></button>
+            <button type="button" class="choice" data-recipe="kccp"><span data-i18n="kccp">KCCP «A + тени +»</span><small data-i18n="kccpDetail">Для кадров с яркими светами и глубокой тенью</small></button>
+          </div>
+        </section>
+        <button type="button" class="button primary" id="apply-tone" data-i18n="applyTone">Применить тона</button>
+      </aside>
+    </div>
+  </section>
+  <section class="view" id="view-batch" hidden>
+    <a class="back" href="#gallery" data-i18n="back">← Подборка</a>
+    <h1 data-i18n="batchTitle">Обработка подборки</h1><p class="lede" data-i18n="bmpLead">Сохранение заставок в формате BMP</p>
+    <div class="editor processing">
+      <div class="panel"><h2 data-i18n="files">Файлы</h2><ul class="queue" id="queue"></ul></div>
+      <aside class="panel">
+        <section><h2 data-i18n="outputFolder">Выходная папка</h2>
+          <p id="folder-name" class="note"></p>
+          <button type="button" class="button" id="pick-folder" data-i18n="chooseFolder">Выбрать папку…</button>
+        </section>
+        <button type="button" class="button primary" id="run" data-i18n="run">Выполнить</button>
+        <p id="result" class="note" role="status"></p>
+      </aside>
+    </div>
+  </section>
+  <input id="files" type="file" accept="image/png,image/jpeg" multiple hidden>
+  <p id="error" role="status" hidden></p>
+</main>
+<script type="module">
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+export function dimensions(orientation) {
+  return orientation === 'tall' ? [480, 800] : [800, 480];
+}
+
+export function cropGeometry(width, height, settings) {
+  const [outWidth, outHeight] = dimensions(settings.orientation);
+  const ratio = outWidth / outHeight;
+  const radians = clamp(settings.angle ?? 0, -10, 10) * Math.PI / 180;
+  const cos = Math.cos(radians);
+  const sin = Math.sin(radians);
+  const span = Math.abs(sin);
+  // Project the crop onto the original axes. Leave a pixel for interpolation when rotating.
+  const margin = radians === 0 ? 0 : Math.min(1, width / 4, height / 4);
+  const projectedWidth = ratio * cos + span;
+  const projectedHeight = ratio * span + cos;
+  const maxHeight = Math.min((width - 2 * margin) / projectedWidth, (height - 2 * margin) / projectedHeight);
+  const cropHeight = maxHeight * 100 / settings.zoom;
+  const cropWidth = cropHeight * ratio;
+  const insetX = (cropHeight * projectedWidth / 2 + margin) / width;
+  const insetY = (cropHeight * projectedHeight / 2 + margin) / height;
+  const x = clamp(settings.x, insetX, 1 - insetX);
+  const y = clamp(settings.y, insetY, 1 - insetY);
+  return {
+    x, y, radians, cos, sin, cropWidth, cropHeight,
+    centerX: x * width, centerY: y * height,
+    boxWidth: width * cos + height * span,
+    boxHeight: width * span + height * cos
+  };
+}
+
+export function drawCrop(canvas, image, settings, size = dimensions(settings.orientation)) {
+  const [width, height] = size;
+  const crop = cropGeometry(image.width, image.height, settings);
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, width, height);
+  ctx.translate(width / 2, height / 2);
+  ctx.scale(width / crop.cropWidth, height / crop.cropHeight);
+  ctx.rotate(crop.radians);
+  ctx.drawImage(image, -crop.centerX, -crop.centerY);
+  ctx.resetTransform();
+  return ctx;
+}
+
+export function luminance(rgba, gains = [1, 1, 1]) {
+  const gray = new Uint8Array(rgba.length / 4);
+  const [red, green, blue] = gains;
+  for (let i = 0, p = 0; p < gray.length; i += 4, p++) {
+    gray[p] = Math.round(.299 * Math.min(255, rgba[i] * red) +
+      .587 * Math.min(255, rgba[i + 1] * green) + .114 * Math.min(255, rgba[i + 2] * blue));
+  }
+  return gray;
+}
+
+export function colorBalance(rgba) {
+  const sums = [0, 0, 0];
+  let samples = 0;
+  for (let i = 0; i < rgba.length; i += 4) {
+    const r = rgba[i], g = rgba[i + 1], b = rgba[i + 2];
+    const low = Math.min(r, g, b), high = Math.max(r, g, b);
+    // Sample likely neutrals in the middle tones. Saturated subjects and clipped pixels are excluded.
+    if (low < 30 || high > 225 || high - low > 45) continue;
+    sums[0] += r;
+    sums[1] += g;
+    sums[2] += b;
+    samples++;
+  }
+  if (!samples || samples < rgba.length / 20) return null;
+  const means = sums.map(sum => sum / samples);
+  if (Math.max(...means) - Math.min(...means) < 14) return null;
+  const middle = (means[0] + means[1] + means[2]) / 3;
+  return means.map(channel => clamp(1 + .7 * (middle / channel - 1), .85, 1.15));
+}
+
+function histogram(gray) {
+  const bins = new Uint32Array(256);
+  for (const value of gray) bins[value]++;
+  return bins;
+}
+
+function percentile(bins, count, fraction) {
+  const rank = Math.round((count - 1) * fraction);
+  let total = 0;
+  for (let value = 0; value < bins.length; value++) {
+    total += bins[value];
+    if (total > rank) return value;
+  }
+  return 255;
+}
+
+export function suggestTone(gray, balance = null) {
+  const bins = histogram(gray);
+  const low = percentile(bins, gray.length, .1);
+  const middle = percentile(bins, gray.length, .5);
+  const high = percentile(bins, gray.length, .9);
+  if (high > low && high - low < 115) return 'contrast';
+  if (low < 43 && middle < 135) return 'shadows';
+  if (high > 234 && middle > 138) return 'lights';
+  return balance ? 'balance' : 'neutral';
+}
+
+function stretchLevels(gray, lowCut, highCut) {
+  const bins = histogram(gray);
+  const low = percentile(bins, gray.length, lowCut);
+  const high = percentile(bins, gray.length, 1 - highCut);
+  if (high <= low) return gray;
+  return gray.map(value => Math.round(clamp((value - low) * 255 / (high - low), 0, 255)));
+}
+
+function liftShadows(value) {
+  const limit = .35;
+  if (value >= limit) return value;
+  const position = value / limit;
+  return limit * (.5 * position + .5 * position ** .6);
+}
+
+function softenHighlights(value, start, strength) {
+  if (value <= start) return value;
+  const position = (value - start) / (1 - start);
+  return start + (1 - start) * ((1 - strength) * position + strength * position ** 2.2);
+}
+
+function blurAxis(input, output, width, height, radius, vertical) {
+  const length = vertical ? height : width;
+  const lines = vertical ? width : height;
+  const stride = vertical ? width : 1;
+  const lineStride = vertical ? 1 : width;
+  const diameter = 2 * radius + 1;
+  for (let column = 0; column < lines; column++) {
+    const start = column * lineStride;
+    let total = input[start] * (radius + 1);
+    for (let n = 1; n <= radius; n++) total += input[start + Math.min(n, length - 1) * stride];
+    for (let n = 0; n < length; n++) {
+      output[start + n * stride] = total / diameter;
+      total += input[start + Math.min(n + radius + 1, length - 1) * stride];
+      total -= input[start + Math.max(n - radius, 0) * stride];
+    }
+  }
+}
+
+function prepareKccp(gray, width, height) {
+  const levels = stretchLevels(gray, .003, 0);
+  const blurred = Float32Array.from(levels);
+  const buffer = new Float32Array(blurred.length);
+  // Approximate Pillow's Gaussian UnsharpMask at radius 40 with three separable box passes.
+  for (const radius of [39, 39, 40]) {
+    blurAxis(blurred, buffer, width, height, radius, false);
+    blurAxis(buffer, blurred, width, height, radius, true);
+  }
+  return levels.map((value, i) => {
+    const clear = clamp(value + .64 * (value - blurred[i]), 0, 255) / 255;
+    return Math.round(255 * liftShadows(softenHighlights(clear ** 1.3, .78, 1)));
+  });
+}
+
+export function prepareTone(gray, width, height, recipe) {
+  switch (recipe) {
+    case 'neutral': return gray;
+    case 'contrast': return stretchLevels(gray, .01, .01);
+    case 'shadows': return gray.map(value => Math.round(255 * liftShadows(value / 255)));
+    case 'lights': return gray.map(value => Math.round(255 * softenHighlights(value / 255, .68, .7)));
+    case 'kccp': return prepareKccp(gray, width, height);
+    default: throw new TypeError('Unknown tone recipe: ' + recipe);
+  }
+}
+
+// Windows BMP uses bottom-up BGR rows padded to a multiple of four bytes.
+export function encodeBmp(gray, width, height) {
+  if (!Number.isInteger(width) || !Number.isInteger(height) || width <= 0 || height <= 0 || gray.length !== width * height) {
+    throw new RangeError('BMP dimensions do not match the pixel data');
+  }
+  const stride = Math.ceil(width * 3 / 4) * 4;
+  const imageSize = stride * height;
+  const pixelOffset = 54;
+  const bytes = new Uint8Array(pixelOffset + imageSize);
+  const header = new DataView(bytes.buffer);
+  header.setUint16(0, 0x4d42, true);
+  header.setUint32(2, bytes.length, true);
+  header.setUint32(10, pixelOffset, true);
+  header.setUint32(14, 40, true);
+  header.setInt32(18, width, true);
+  header.setInt32(22, height, true);
+  header.setUint16(26, 1, true);
+  header.setUint16(28, 24, true);
+  header.setUint32(34, imageSize, true);
+  header.setInt32(38, 2835, true);
+  header.setInt32(42, 2835, true);
+  for (let y = height - 1, offset = pixelOffset; y >= 0; y--, offset += stride) {
+    for (let x = 0, p = offset; x < width; x++, p += 3) {
+      bytes[p] = bytes[p + 1] = bytes[p + 2] = gray[y * width + x];
+    }
+  }
+  return bytes;
+}
+
+export async function folderNames(directory) {
+  const taken = new Set();
+  for await (const name of directory.keys()) taken.add(name.normalize('NFC').toLowerCase());
+  return taken;
+}
+
+export function reserveBmpName(original, taken) {
+  let base = original.replace(/\.[^.]+$/, '').normalize('NFC');
+  base = base.replace(/[<>:"/\\|?*\x00-\x1f]/g, '_').replace(/[. ]+$/g, '').trim();
+  if (!base) base = 'sleep-screen';
+  if (/^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)/i.test(base)) base = '_' + base;
+  base = Array.from(base).slice(0, 100).join('').replace(/[. ]+$/g, '');
+  let name = base + '.bmp';
+  for (let suffix = 2; taken.has(name.toLowerCase()); suffix++) name = `${base} (${suffix}).bmp`;
+  taken.add(name.toLowerCase());
+  return name;
+}
+
+export async function saveBmp(directory, name, bytes) {
+  const handle = await directory.getFileHandle(name, { create: true });
+  const writer = await handle.createWritable();
+  try {
+    await writer.write(bytes);
+    await writer.close();
+  } catch (error) {
+    try { await writer.abort(); } catch { /* The browser may have already closed the stream. */ }
+    throw error;
+  }
+}
+
+const copy = {
+  language: ['Язык', 'Language'],
+  theme: ['Тема', 'Theme'],
+  dark: ['Тёмная тема', 'Dark theme'],
+  light: ['Светлая тема', 'Light theme'],
+  title: ['Фото для читалки', 'Photos for your e-reader'],
+  lead: ['Заставки для Xteink X4 Pro · KCCP-mama', 'Sleep screens for Xteink X4 Pro · KCCP-mama'],
+  collection: ['Подборка', 'Collection'],
+  batchTitle: ['Обработка подборки', 'Process the collection'],
+  toBatch: ['К обработке →', 'Review and process →'],
+  back: ['← Подборка', '← Collection'],
+  cropTitle: ['Выставьте кадр', 'Frame your photo'],
+  cropArea: ['Рамка кадра. Перемещайте стрелками.', 'Crop frame. Move with the arrow keys.'],
+  orientation: ['Ориентация экрана', 'Screen orientation'],
+  landscape: ['Альбомная', 'Landscape'],
+  portrait: ['Книжная', 'Portrait'],
+  zoom: ['Масштаб', 'Zoom'],
+  center: ['По центру', 'Center crop'],
+  rotation: ['Поворот', 'Rotation'],
+  applyCrop: ['Применить кадр', 'Apply crop'],
+  toneTitle: ['Тона для E‑Ink', 'Tones for E‑Ink'],
+  original: ['Исходный кадр', 'Original crop'],
+  preview: ['Приближённый вид на E‑Ink', 'Approximate E‑Ink preview'],
+  toneMethod: ['Как подготовить тона', 'Tone adjustments'],
+  neutral: ['Базовый серый', 'Basic grayscale'],
+  neutralDetail: ['Сохранить распределение тонов', 'Preserve the tonal range'],
+  shadows: ['Поднять тени', 'Lift shadows'],
+  shadowsDetail: ['Сохранить детали в тёмных участках', 'Bring back detail in dark areas'],
+  lights: ['Смягчить света', 'Soften highlights'],
+  lightsDetail: ['Сохранить переходы в ярких участках', 'Preserve detail in bright areas'],
+  contrast: ['Развести близкие тона', 'Separate similar tones'],
+  contrastDetail: ['Добавить различия между светлым и тёмным', 'Increase separation between light and dark areas'],
+  balance: ['Смягчить цветной оттенок', 'Soften the color cast'],
+  balanceDetail: ['Выровнять каналы по близким к серому участкам перед переводом в серые тона', 'Balance the color channels using near-neutral areas before converting to grayscale'],
+  kccp: ['KCCP «A + тени +»', 'KCCP A + Shadows'],
+  kccpDetail: ['Для кадров с яркими светами и глубокой тенью', 'For photos with bright highlights and deep shadows'],
+  recommended: ['Рекомендуем · {name}', 'Recommended · {name}'],
+  applyTone: ['Применить тона', 'Apply tones'],
+  bmpLead: ['Сохранение заставок в формате BMP', 'Save sleep screens as BMP files'],
+  files: ['Файлы', 'Files'],
+  outputFolder: ['Выходная папка', 'Output folder'],
+  chooseFolder: ['Выбрать папку…', 'Choose folder…'],
+  folderRequired: ['Выберите выходную папку', 'Choose an output folder'],
+  folderUnsupported: ['Выбор папки доступен в настольных Chrome и Edge.', 'Folder selection is available in desktop Chrome and Edge.'],
+  folderError: ['Не удалось открыть выбранную папку.', 'Could not open the selected folder.'],
+  run: ['Выполнить', 'Process'],
+  batchRunning: ['Обработка подборки…', 'Processing the collection…'],
+  batchDone: ['Сохранено {count} · папка «{folder}»', 'Saved {count} · folder “{folder}”'],
+  batchPartial: ['Сохранено {count} · с ошибкой {failed}', 'Saved {count} · failed: {failed}'],
+  retry: ['Повторить для файлов с ошибкой', 'Retry failed files'],
+  add: ['Добавить фото', 'Add photos'],
+  fileFormats: ['PNG или JPEG', 'PNG or JPEG'],
+  savedInFolder: ['Сохранено', 'Saved'],
+  failed: ['Ошибка записи', 'Could not save'],
+  cropped: ['Кадр применён', 'Crop applied'],
+  cropPending: ['Выберите кадр', 'Crop needed'],
+  tonePending: ['Тон будет предложен после кадрирования', 'Tone suggestion follows cropping'],
+  editCrop: ['Кадр', 'Crop'],
+  startCrop: ['Кадрировать', 'Crop photo'],
+  editTone: ['Тона', 'Tones'],
+  remove: ['Убрать', 'Remove'],
+  progress: ['Кадрировано {ready} из {total}', 'Cropped {ready} of {total}'],
+  photo: ['{n} фото', '{n} photo'],
+  photos: ['{n} фото', '{n} photos'],
+  allReady: ['Готово к обработке · {count}', 'Ready to process · {count}'],
+  needsCrop: ['Осталось кадрировать · {count}', 'Still need cropping · {count}'],
+  empty: ['Добавьте фото, чтобы начать', 'Add photos to get started'],
+  done: ['Готово', 'Done'],
+  processing: ['Обработка…', 'Processing…'],
+  inputError: ['Часть файлов не открылась. Поддерживаются PNG и JPEG.', 'Some files could not be opened. Use PNG or JPEG files.'],
+  openError: ['Фото не открылось.', 'Could not open the photo.']
+};
+
+const $ = selector => document.querySelector(selector);
+const source = $('#source');
+const photo = $('#photo');
+const angle = $('#angle');
+const zoom = $('#zoom');
+const files = $('#files');
+const items = [];
+const thresholdGrid = [
+  0, 8, 2, 10,
+  12, 4, 14, 6,
+  3, 11, 1, 9,
+  15, 7, 13, 5
+];
+
+let view = 'gallery';
+let current;
+let image;
+let draft;
+let tone;
+let cropFrame;
+let drag;
+let frame;
+let routeId = 0;
+let directory;
+let running = false;
+let importing = false;
+let errorKey;
+let folderError;
+
+function stored(key) {
+  try { return localStorage.getItem(key); } catch { return null; }
+}
+
+function remember(key, value) {
+  try { localStorage.setItem(key, value); } catch { /* The preference remains active in this tab. */ }
+}
+
+const initialLanguage = (navigator.language || 'ru').toLowerCase().startsWith('ru') ? 'ru' : 'en';
+let language = stored('keinkt-editor-lang') ?? stored('calib-lang') ?? initialLanguage;
+if (!['ru', 'en'].includes(language)) language = initialLanguage;
+const t = (key, vars = {}) => copy[key][language === 'ru' ? 0 : 1].replace(/\{(\w+)\}/g, (_, name) => vars[name]);
+const photoCount = n => t(n === 1 ? 'photo' : 'photos', { n });
+const displayName = item => item.file.name.replace(/\.[^.]+$/, '');
+const angleFormat = () => new Intl.NumberFormat(language, { maximumFractionDigits: 1, signDisplay: 'exceptZero' });
+
+function applyTheme(value) {
+  const theme = value === 'light' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = theme;
+  $('#theme-select').value = theme;
+}
+
+function applyLanguage() {
+  document.documentElement.lang = language;
+  document.title = t('title') + ' · KEINKT';
+  $('#lang-select').value = language;
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-label]').forEach(el => el.setAttribute('aria-label', t(el.dataset.i18nLabel)));
+  renderError();
+  if (view === 'crop' && draft) updateCrop();
+  else if (view === 'tone' && frame) renderTone();
+  else if (view === 'batch') renderBatch();
+  else renderGallery();
+}
+
+function renderError() {
+  const error = $('#error');
+  error.hidden = !errorKey;
+  error.textContent = errorKey ? t(errorKey) : '';
+}
+
+function control(label, onClick) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'button';
+  button.textContent = label;
+  button.addEventListener('click', onClick);
+  return button;
+}
+
+function statusOf(item) {
+  if (item.state === 'saved') return t('savedInFolder');
+  if (item.state === 'failed') return t('failed');
+  if (item.state === 'writing') return t('processing');
+  if (item.ready) return t('cropped');
+  return t('cropPending');
+}
+
+function activeRecipe(item, selected = item.recipe) {
+  return selected === 'auto' ? item.suggestion : selected;
+}
+
+function renderGallery() {
+  const grid = $('#gallery-list');
+  grid.replaceChildren();
+  const add = control('', () => files.click());
+  add.className = 'add-card';
+  add.disabled = importing || running;
+  add.innerHTML = '<span class="plus" aria-hidden="true">+</span><strong></strong><small></small>';
+  add.querySelector('strong').textContent = t('add');
+  add.querySelector('small').textContent = t('fileFormats');
+  grid.append(add);
+
+  for (const item of items) {
+    const card = document.createElement('article');
+    card.className = 'card';
+    const thumbnail = document.createElement('img');
+    thumbnail.className = item.settings.orientation === 'tall' ? 'card-photo tall' : 'card-photo';
+    thumbnail.src = item.thumbnail;
+    thumbnail.alt = '';
+    const body = document.createElement('div');
+    body.className = 'card-body';
+    const title = document.createElement('h3');
+    title.textContent = displayName(item);
+    const tag = document.createElement('span');
+    tag.className = item.ready && item.state !== 'failed' ? 'state' : 'state pending';
+    tag.textContent = statusOf(item);
+    const description = document.createElement('p');
+    description.className = 'meta';
+    const size = dimensions(item.settings.orientation).join(' × ');
+    description.textContent = item.ready ? size + ' · ' + t(activeRecipe(item)) : t('tonePending');
+    const actions = document.createElement('div');
+    actions.className = 'actions';
+    const edit = control(t(item.ready ? 'editCrop' : 'startCrop'), () => { location.hash = 'crop/' + item.id; });
+    edit.disabled = running;
+    actions.append(edit);
+    if (item.ready) {
+      const toneButton = control(t('editTone'), () => { location.hash = 'tone/' + item.id; });
+      toneButton.disabled = running;
+      actions.append(toneButton);
+    }
+    const remove = control(t('remove'), () => {
+      items.splice(items.indexOf(item), 1);
+      renderGallery();
+    });
+    remove.disabled = running;
+    actions.append(remove);
+    body.append(tag, title, description, actions);
+    card.append(thumbnail, body);
+    grid.append(card);
+  }
+
+  const ready = items.filter(item => item.ready).length;
+  $('#status').textContent = items.length ? t('progress', { ready, total: items.length }) : photoCount(0);
+  $('#batch-note').textContent = ready && ready === items.length
+    ? t('allReady', { count: photoCount(ready) })
+    : items.length ? t('needsCrop', { count: photoCount(items.length - ready) }) : t('empty');
+  $('#to-batch').setAttribute('aria-disabled', String(ready === 0 || ready !== items.length));
+}
+
+async function loadBitmap(file) {
+  const header = new Uint8Array(await file.slice(0, 8).arrayBuffer());
+  const png = header.length === 8 && [137, 80, 78, 71, 13, 10, 26, 10].every((n, i) => header[i] === n);
+  const jpeg = header[0] === 255 && header[1] === 216 && header[2] === 255;
+  if (!png && !jpeg) throw new Error('Unsupported image format');
+  return createImageBitmap(file, { imageOrientation: 'from-image' });
+}
+
+async function importPhoto(file) {
+  const bitmap = await loadBitmap(file);
+  try {
+    const canvas = document.createElement('canvas');
+    const scale = Math.min(1, 300 / Math.max(bitmap.width, bitmap.height));
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    return {
+      file, id: crypto.randomUUID(), thumbnail: canvas.toDataURL('image/webp', .82),
+      settings: { orientation: bitmap.width >= bitmap.height ? 'wide' : 'tall', x: .5, y: .5, zoom: 100, angle: 0 },
+      recipe: 'auto', state: 'pending', ready: false
+    };
+  } finally {
+    bitmap.close();
+  }
+}
+
+function capture(bitmap, settings) {
+  const canvas = document.createElement('canvas');
+  const ctx = drawCrop(canvas, bitmap, settings);
+  const { width, height } = canvas;
+  const rgba = ctx.getImageData(0, 0, width, height).data;
+  const gray = luminance(rgba);
+  return { canvas, width, height, rgba, gray, balance: colorBalance(rgba) };
+}
+
+function adjustedGray(data, recipe) {
+  if (recipe === 'balance') return data.balance ? luminance(data.rgba, data.balance) : data.gray;
+  return prepareTone(data.gray, data.width, data.height, recipe);
+}
+
+function renderEink(canvas, data, recipe) {
+  const { width, height } = data;
+  const prepared = adjustedGray(data, recipe);
+  canvas.width = width;
+  canvas.height = height;
+  canvas.classList.toggle('tall', width < height);
+  const ctx = canvas.getContext('2d');
+  const output = ctx.createImageData(width, height);
+  // Four tones in an ordered pattern for preview only. The reader dithers the exported BMP.
+  for (let y = 0, px = 0; y < height; y++) {
+    for (let x = 0; x < width; x++, px++) {
+      const tone = prepared[px] / 85;
+      const threshold = (thresholdGrid[(y % 4) * 4 + x % 4] + .5) / 16;
+      const value = Math.floor(tone + 1 - threshold) * 85;
+      const offset = px * 4;
+      output.data[offset] = output.data[offset + 1] = output.data[offset + 2] = value;
+      output.data[offset + 3] = 255;
+    }
+  }
+  ctx.putImageData(output, 0, 0);
+}
+
+function updateThumbnail(item, data) {
+  const preview = document.createElement('canvas');
+  renderEink(preview, data, activeRecipe(item));
+  const canvas = document.createElement('canvas');
+  const scale = 300 / Math.max(data.width, data.height);
+  canvas.width = Math.round(data.width * scale);
+  canvas.height = Math.round(data.height * scale);
+  canvas.getContext('2d').drawImage(preview, 0, 0, canvas.width, canvas.height);
+  item.thumbnail = canvas.toDataURL('image/webp', .82);
+}
+
+function drawSource(crop) {
+  const { boxWidth, boxHeight, radians } = crop;
+  const scale = Math.min(1, 1200 / Math.max(boxWidth, boxHeight));
+  photo.width = Math.max(1, Math.round(boxWidth * scale));
+  photo.height = Math.max(1, Math.round(boxHeight * scale));
+  photo.classList.toggle('tall', boxWidth < boxHeight);
+  source.style.setProperty('--width', Math.round(460 * boxWidth / boxHeight) + 'px');
+  const ctx = photo.getContext('2d');
+  ctx.translate(photo.width / 2, photo.height / 2);
+  ctx.scale(photo.width / boxWidth, photo.height / boxHeight);
+  ctx.rotate(radians);
+  ctx.drawImage(image, -image.width / 2, -image.height / 2);
+}
+
+function updateCrop(redraw = false) {
+  cropFrame = cropGeometry(image.width, image.height, draft);
+  if (redraw) drawSource(cropFrame);
+  const { boxWidth, boxHeight, cos, sin, cropWidth, cropHeight, centerX, centerY, x, y } = cropFrame;
+  draft.x = x;
+  draft.y = y;
+  const dx = centerX - image.width / 2;
+  const dy = centerY - image.height / 2;
+  const left = boxWidth / 2 + cos * dx - sin * dy - cropWidth / 2;
+  const top = boxHeight / 2 + sin * dx + cos * dy - cropHeight / 2;
+  Object.assign($('.outline').style, {
+    left: `${left / boxWidth * 100}%`, top: `${top / boxHeight * 100}%`,
+    width: `${cropWidth / boxWidth * 100}%`, height: `${cropHeight / boxHeight * 100}%`
+  });
+  document.querySelectorAll('[data-orientation]').forEach(el => el.setAttribute('aria-pressed', el.dataset.orientation === draft.orientation));
+  $('#zoom-value').value = draft.zoom + '%';
+  angle.value = draft.angle;
+  const degrees = angleFormat().format(draft.angle) + '°';
+  angle.setAttribute('aria-valuetext', degrees);
+  $('#angle-value').value = degrees;
+}
+
+function renderTone() {
+  $('#recipe-title').textContent = t('recommended', { name: t(current.suggestion) });
+  $('#recipe-note').textContent = t(current.suggestion + 'Detail');
+  document.querySelectorAll('[data-recipe]').forEach(el => el.setAttribute('aria-pressed', el.dataset.recipe === tone));
+  const original = $('#original');
+  original.width = frame.width;
+  original.height = frame.height;
+  original.classList.toggle('tall', frame.width < frame.height);
+  original.getContext('2d').drawImage(frame.canvas, 0, 0);
+  renderEink($('#preview'), frame, activeRecipe(current, tone));
+}
+
+function renderBatch() {
+  const list = $('#queue');
+  list.replaceChildren();
+  for (const item of items) {
+    const row = document.createElement('li');
+    const label = document.createElement('strong');
+    const meta = document.createElement('span');
+    label.textContent = item.outputName ?? displayName(item) + '.bmp';
+    meta.className = 'meta';
+    meta.textContent = item.state === 'pending' ? dimensions(item.settings.orientation).join(' × ') : statusOf(item);
+    row.append(label, meta);
+    list.append(row);
+  }
+
+  const canPick = typeof window.showDirectoryPicker === 'function';
+  const saved = items.filter(item => item.state === 'saved').length;
+  const failed = items.filter(item => item.state === 'failed').length;
+  $('#folder-name').textContent = directory?.name ?? t(canPick ? 'folderRequired' : 'folderUnsupported');
+  $('#pick-folder').disabled = running || !canPick;
+  $('#run').disabled = running || !directory || saved === items.length;
+  $('#run').textContent = failed ? t('retry') : t('run');
+  $('#result').textContent = folderError ? t(folderError)
+    : running ? t('batchRunning')
+    : failed ? t('batchPartial', { count: photoCount(saved), failed })
+    : saved ? t('batchDone', { count: photoCount(saved), folder: directory.name }) : '';
+}
+
+function show(next) {
+  view = next;
+  document.querySelectorAll('.view').forEach(el => { el.hidden = el.id !== 'view-' + view; });
+  window.scrollTo(0, 0);
+}
+
+async function route() {
+  const request = ++routeId;
+  const [next, id] = location.hash.slice(1).split('/');
+  current = items.find(item => item.id === id);
+  image?.close();
+  image = undefined;
+  draft = undefined;
+  frame = undefined;
+  drag = undefined;
+
+  if (next === 'batch' && items.length && items.every(item => item.ready)) {
+    show('batch');
+    renderBatch();
+    return;
+  }
+  if (!running && current && (next === 'crop' || (next === 'tone' && current.ready))) {
+    show('gallery');
+    renderGallery();
+    let loaded;
+    try { loaded = await loadBitmap(current.file); }
+    catch {
+      if (request !== routeId) return;
+      errorKey = 'openError';
+      renderError();
+      location.hash = 'gallery';
+      return;
+    }
+    if (request !== routeId) {
+      loaded.close();
+      return;
+    }
+    document.querySelectorAll('[data-name]').forEach(el => { el.textContent = current.file.name; });
+    if (next === 'crop') {
+      image = loaded;
+      draft = { ...current.settings };
+      zoom.value = draft.zoom;
+      show('crop');
+      updateCrop(true);
+    } else {
+      frame = capture(loaded, current.settings);
+      loaded.close();
+      tone = current.recipe;
+      show('tone');
+      renderTone();
+    }
+    return;
+  }
+  show('gallery');
+  renderGallery();
+}
+
+function moveCrop(dx, dy) {
+  if (!cropFrame || !draft) return;
+  const { cos, sin, boxWidth, boxHeight } = cropFrame;
+  const visualX = dx * boxWidth;
+  const visualY = dy * boxHeight;
+  draft.x += (cos * visualX + sin * visualY) / image.width;
+  draft.y += (cos * visualY - sin * visualX) / image.height;
+  updateCrop();
+}
+
+source.addEventListener('pointerdown', event => {
+  if (!image) return;
+  source.setPointerCapture(event.pointerId);
+  drag = { x: event.clientX, y: event.clientY };
+});
+source.addEventListener('pointermove', event => {
+  if (!drag) return;
+  moveCrop((event.clientX - drag.x) / source.clientWidth, (event.clientY - drag.y) / source.clientHeight);
+  drag = { x: event.clientX, y: event.clientY };
+});
+source.addEventListener('lostpointercapture', () => { drag = undefined; });
+source.addEventListener('keydown', event => {
+  const directions = { ArrowLeft: [-.015, 0], ArrowRight: [.015, 0], ArrowUp: [0, -.015], ArrowDown: [0, .015] };
+  if (!directions[event.key]) return;
+  event.preventDefault();
+  moveCrop(...directions[event.key]);
+});
+document.querySelectorAll('[data-orientation]').forEach(el => el.addEventListener('click', () => {
+  draft.orientation = el.dataset.orientation;
+  updateCrop();
+}));
+document.querySelectorAll('[data-recipe]').forEach(el => el.addEventListener('click', () => {
+  tone = el.dataset.recipe;
+  renderTone();
+}));
+zoom.addEventListener('input', () => { draft.zoom = Number(zoom.value); updateCrop(); });
+angle.addEventListener('input', () => { draft.angle = Number(angle.value); updateCrop(true); });
+$('#center').addEventListener('click', () => { draft.x = draft.y = .5; updateCrop(); });
+
+function resetOutput(item) {
+  item.state = 'pending';
+  item.outputName = undefined;
+}
+
+$('#apply-crop').addEventListener('click', () => {
+  const prepared = capture(image, draft);
+  current.settings = draft;
+  current.ready = true;
+  current.recipe = 'auto';
+  current.suggestion = suggestTone(prepared.gray, prepared.balance);
+  resetOutput(current);
+  updateThumbnail(current, prepared);
+  location.hash = 'gallery';
+});
+$('#apply-tone').addEventListener('click', () => {
+  if (current.recipe !== tone) resetOutput(current);
+  current.recipe = tone;
+  updateThumbnail(current, frame);
+  location.hash = 'gallery';
+});
+
+$('#lang-select').addEventListener('change', event => {
+  language = event.target.value;
+  remember('keinkt-editor-lang', language);
+  applyLanguage();
+});
+$('#theme-select').addEventListener('change', event => {
+  applyTheme(event.target.value);
+  remember('keinkt-editor-theme', event.target.value);
+});
+
+files.addEventListener('change', async () => {
+  const selected = [...files.files];
+  files.value = '';
+  if (!selected.length || importing || running) return;
+  importing = true;
+  renderGallery();
+  const added = [];
+  for (const file of selected) {
+    try { added.push(await importPhoto(file)); }
+    catch { /* Report rejected files without discarding the other imports. */ }
+  }
+  items.push(...added);
+  errorKey = added.length === selected.length ? undefined : 'inputError';
+  renderError();
+  importing = false;
+  if (added.length === 1) location.hash = 'crop/' + added[0].id;
+  else renderGallery();
+});
+$('#to-batch').addEventListener('click', event => {
+  if (event.currentTarget.getAttribute('aria-disabled') === 'true') event.preventDefault();
+});
+
+$('#pick-folder').addEventListener('click', async () => {
+  folderError = undefined;
+  try {
+    const picked = await window.showDirectoryPicker({ mode: 'readwrite' });
+    if (!directory || !await directory.isSameEntry(picked)) items.forEach(resetOutput);
+    directory = picked;
+  } catch (error) {
+    if (error.name !== 'AbortError') folderError = 'folderError';
+  }
+  renderBatch();
+});
+
+async function encodeItem(item) {
+  const bitmap = await loadBitmap(item.file);
+  try {
+    const data = capture(bitmap, item.settings);
+    return encodeBmp(adjustedGray(data, activeRecipe(item)), data.width, data.height);
+  } finally {
+    bitmap.close();
+  }
+}
+
+$('#run').addEventListener('click', async () => {
+  if (running || !directory) return;
+  running = true;
+  folderError = undefined;
+  renderBatch();
+  try {
+    const taken = await folderNames(directory);
+    for (const item of items.filter(item => item.state !== 'saved')) {
+      item.state = 'writing';
+      item.outputName = reserveBmpName(item.file.name, taken);
+      if (view === 'batch') renderBatch();
+      try {
+        await saveBmp(directory, item.outputName, await encodeItem(item));
+        item.state = 'saved';
+      } catch {
+        item.state = 'failed';
+      }
+    }
+  } catch {
+    folderError = 'folderError';
+  } finally {
+    running = false;
+    if (view === 'batch') renderBatch();
+    else if (view === 'gallery') renderGallery();
+  }
+});
+
+applyTheme(stored('keinkt-editor-theme'));
+applyLanguage();
+window.addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>

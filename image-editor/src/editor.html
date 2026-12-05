@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Фото для читалки · KEINKT</title>
+<!-- EDITOR_STYLE -->
+
+</head>
+<body>
+<header><div class="top">
+  <a class="brand" href="#gallery"><img src="__KEINKT_ICON__" alt=""> KEINKT</a>
+  <div class="preferences">
+    <select id="lang-select" data-i18n-label="language">
+      <option value="ru">Русский</option>
+      <option value="en">English</option>
+    </select>
+    <select id="theme-select" data-i18n-label="theme">
+      <option value="dark" data-i18n="dark">Тёмная тема</option>
+      <option value="light" data-i18n="light">Светлая тема</option>
+    </select>
+  </div>
+</div></header>
+<main>
+  <section class="view" id="view-gallery">
+    <div class="heading">
+      <div><h1 data-i18n="title">Фото для читалки</h1><p class="lede" data-i18n="lead">Заставки для Xteink X4 Pro · KCCP-mama</p></div>
+    </div>
+    <div class="section-head"><h2 data-i18n="collection">Подборка</h2><span id="status"></span></div>
+    <div class="gallery" id="gallery-list"></div>
+    <div class="batchbar">
+      <div><strong data-i18n="batchTitle">Обработка подборки</strong><p id="batch-note"></p></div>
+      <a class="button primary" href="#batch" id="to-batch" data-i18n="toBatch">К обработке →</a>
+    </div>
+  </section>
+  <section class="view" id="view-crop" hidden>
+    <a class="back" href="#gallery" data-i18n="back">← Подборка</a>
+    <h1 data-i18n="cropTitle">Выставьте кадр</h1><p class="lede" data-name></p>
+    <div class="editor">
+      <div class="stage"><div class="source" id="source" tabindex="0" data-i18n-label="cropArea">
+        <canvas id="photo" aria-hidden="true"></canvas><div class="outline" aria-hidden="true"></div>
+      </div></div>
+      <aside class="panel">
+        <section><h2 data-i18n="orientation">Ориентация экрана</h2>
+          <div class="choices">
+            <button type="button" class="choice" data-orientation="wide"><span data-i18n="landscape">Альбомная</span><small>800 × 480</small></button>
+            <button type="button" class="choice" data-orientation="tall"><span data-i18n="portrait">Книжная</span><small>480 × 800</small></button>
+          </div>
+        </section>
+        <section>
+          <label for="zoom" class="row"><span data-i18n="zoom">Масштаб</span><output id="zoom-value">100%</output></label>
+          <input type="range" id="zoom" min="100" max="190" value="100">
+          <button type="button" class="button" id="center" data-i18n="center">По центру</button>
+        </section>
+        <section>
+          <label for="angle" class="row"><span data-i18n="rotation">Поворот</span><output id="angle-value">0°</output></label>
+          <div class="straighten">
+            <input type="range" id="angle" min="-10" max="10" step="0.1" value="0">
+            <div class="angle-scale" aria-hidden="true"><span>−10°</span><span>−5°</span><span>0°</span><span>+5°</span><span>+10°</span></div>
+          </div>
+        </section>
+        <button type="button" class="button primary" id="apply-crop" data-i18n="applyCrop">Применить кадр</button>
+      </aside>
+    </div>
+  </section>
+  <section class="view" id="view-tone" hidden>
+    <a class="back" href="#gallery" data-i18n="back">← Подборка</a>
+    <h1 data-i18n="toneTitle">Тона для E‑Ink</h1><p class="lede" data-name></p>
+    <div class="editor">
+      <div class="compare">
+        <figure><canvas id="original" data-i18n-label="original"></canvas><figcaption data-i18n="original">Исходный кадр</figcaption></figure>
+        <figure><canvas id="preview" data-i18n-label="preview"></canvas><figcaption data-i18n="preview">Предпросмотр E‑Ink</figcaption></figure>
+      </div>
+      <aside class="panel">
+        <section><h2 data-i18n="toneMethod">Как подготовить тона</h2>
+          <div class="choices" id="recipe-choices">
+            <button type="button" class="choice" data-recipe="auto"><strong id="recipe-title"></strong><small id="recipe-note"></small></button>
+            <button type="button" class="choice" data-recipe="neutral"><span data-i18n="neutral">Базовый серый</span><small data-i18n="neutralDetail">Сохранить распределение тонов</small></button>
+            <button type="button" class="choice" data-recipe="kccp"><span data-i18n="kccp">KCCP «A + тени +»</span><small data-i18n="kccpDetail">Для кадров с яркими светами и глубокой тенью</small></button>
+          </div>
+        </section>
+        <button type="button" class="button primary" id="apply-tone" data-i18n="applyTone">Применить тона</button>
+      </aside>
+    </div>
+  </section>
+  <section class="view" id="view-batch" hidden>
+    <a class="back" href="#gallery" data-i18n="back">← Подборка</a>
+    <h1 data-i18n="batchTitle">Обработка подборки</h1><p class="lede" data-i18n="bmpLead">Сохранение заставок в формате BMP</p>
+    <div class="editor processing">
+      <div class="panel"><h2 data-i18n="files">Файлы</h2><ul class="queue" id="queue"></ul></div>
+      <aside class="panel">
+        <section><h2 data-i18n="outputFolder">Выходная папка</h2>
+          <p id="folder-name" class="note"></p>
+          <button type="button" class="button" id="pick-folder" data-i18n="chooseFolder">Выбрать папку…</button>
+        </section>
+        <button type="button" class="button primary" id="run" data-i18n="run">Выполнить</button>
+        <p id="result" class="note" role="status"></p>
+      </aside>
+    </div>
+  </section>
+  <input id="files" type="file" accept="image/png,image/jpeg" multiple hidden>
+  <p id="error" role="status" hidden></p>
+</main>
+<!-- EDITOR_SCRIPT -->
+</body>
+</html>

@@ -20,7 +20,8 @@ use Russian. The public README is bilingual.
   `image-editor/design/` and offers Russian and English, dark and light themes, and a ±10° straightening slider.
   Desktop and phone checks in offline Chromium confirmed theme and language persistence, a mouse and
   touch drag, and opaque 800×480 and 480×800 previews at the angle limits.
-  The mockup demonstrates the batch states. Device rendering and BMP output are implementation work.
+  The KUIPS mockup demonstrates the batch states. The [standalone Editor](image-editor/index.html)
+  now renders and writes real BMPs.
   The owner reviews the Editor in KUIPS. The local KEINKT project opens at
   `http://127.0.0.1:4747/p/keinkt/image-editor/design/flow-map.html` and lists the desktop and phone
   sheets in Russian and dark theme, a desktop light theme sheet in English, and three Calibrator sheets.
@@ -30,9 +31,9 @@ use Russian. The public README is bilingual.
 ## Autonomous MVP work
 
 1. Complete. [KCCP-mama BMP reference](reports/01_image_editor_bmp_reference.md) verified in four simulator cases.
-2. Active. [Implement the shared crop and tone renderer and BMP encoder](plans/03_epic01_mvp_processing.md) against those references.
-3. Implement and verify the offline gallery and batch writing on a temporary output directory.
-4. Prepare the real-reader acceptance check when the local checks pass.
+2. Complete. [The crop, tone and BMP pipeline](plans/03_epic01_mvp_processing.md) passed the core tests.
+3. Complete. [Offline gallery and batch export](reports/02_image_editor_mvp.md) passed local browser and simulator checks.
+4. Pending. [Native folder and real-reader checks](plans/05_epic01_mvp_reader_acceptance.md).
 
 ## Carry-over backlog
 

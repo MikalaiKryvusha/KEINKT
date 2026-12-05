@@ -1,6 +1,6 @@
 # Image Editor — implement the crop, tone and BMP pipeline
 
-**Created:** 2026-12-06 · **Parent:** [Image Editor epic](01_EPIC_image_editor.md) · **Status:** Active
+**Created:** 2026-12-06 · **Parent:** [Image Editor epic](01_EPIC_image_editor.md) · **Status:** Verified
 
 ## Goal and acceptance
 
@@ -18,12 +18,12 @@ values. The physical screen conversion remains in KCCP-mama.
 
 Epic anchor **Implement and exercise gallery preparation.**
 
-- [ ] Move the crop geometry from the approved prototype into a browser-independent module.
+- [x] Move the crop geometry from the approved prototype into a browser-independent module.
   Keep the selected crop center in source coordinates. Verify bounds on the full-frame and zoomed cases.
-- [ ] Adapt the standalone Calibrator's BMP layout to encode the gallery's grayscale data.
+- [x] Adapt the standalone Calibrator's BMP layout to encode the gallery's grayscale data.
   Check an odd-width fixture in the editor core suite and compare a real-size generated file with the
   reference format established in [phase 1](02_epic01_recon_kccp_mama_contract.md).
-- [ ] Add deterministic luminance and tone preparation, including the documented KCCP preset.
+- [x] Add deterministic luminance and tone preparation, including the documented KCCP preset.
   Verify synthetic examples for recommendations, black and white limits and recipe output.
 
 Run `node --test image-editor/tests/processing.test.mjs` for the core and

@@ -80,6 +80,16 @@
 
 ## Entries
 
+### EXP-0002 · 2026-12-06 · ✅ · #kccp #editor #simulator
+class: claim-before-evidence
+**Context:** Verify the Image Editor's landscape and portrait BMPs in KCCP-mama.
+**Tried / did:** Compared sleep-renderer dimensions in the simulator log and captured the result for each file.
+**Result:** The simulator logged a 1:1 landscape render even though its screenshot file used portrait dimensions.
+**Lesson:** Use the renderer's dimensions to establish the sleep orientation. Use screenshots to inspect the rendered content.
+**Repro:** Run `node image-editor/tests/reference_sleep.mjs <simulator> <reference BMP directory>`.
+**Trigger:** Testing sleep-screen size or orientation in the simulator.
+mechanized: `node image-editor/tests/reference_sleep.mjs`
+
 ### EXP-0001 · 2026-12-05 · ✅ · #kaif #calibrator
 class: claim-before-evidence
 **Context:** first-time KAIF 2.10 deployment with a released standalone browser tool.
