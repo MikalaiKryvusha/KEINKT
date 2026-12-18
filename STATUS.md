@@ -7,7 +7,7 @@ use Russian. The public README is bilingual.
 
 ## Current state
 
-- [KEINKT 2.0.0](https://github.com/MikalaiKryvusha/KEINKT/releases/tag/v2.0.0) is published from `cf64c23`
+- [KEINKT 2.1.0](https://github.com/MikalaiKryvusha/KEINKT/releases/tag/v2.1.0) is published from `afe23d8`
   with bilingual notes and one standalone Editor HTML asset. [Image Editor on GitHub Pages](https://mikalaikryvusha.github.io/KEINKT/image-editor/)
   serves the same bytes as the release asset.
 - Calibrator 1.0.0 is live on [GitHub Pages](https://mikalaikryvusha.github.io/KEINKT/calibrator/).
@@ -15,7 +15,7 @@ use Russian. The public README is bilingual.
 - KAIF 2.10 is installed from the stable release. Details and registration checks are in the
   [field report](reports/KAIF_UPDATES/KEINKT_KAIF_2.10_INSTALL_REPORT.md).
 - The [Image Editor epic](plans/01_EPIC_image_editor.md) covers the gallery, straightening and batch export.
-  The unreleased editor now offers exactly two choices. KCCP Krinik defaults to the original Oblivion
+  The published editor now offers exactly two choices. KCCP Krinik defaults to the original Oblivion
   `--recipe5` and KCCP Krinik Auto adjusts its midtones. See [verification](reports/03_oblivion_pair.md).
 - KUIPS 1.3.1 is installed as a development dependency. The local sheet is
   `http://127.0.0.1:4747/p/keinkt/image-editor/design/flow-map.html`. The two editor layouts, light-theme English
@@ -23,7 +23,7 @@ use Russian. The public README is bilingual.
 
 ## Next session
 
-1. Compare the 98 private pairs on the reader once reconnected. The old three-way set is obsolete.
+1. Collect owner feedback on the 98 side-by-side comparisons delivered to the reader.
    Follow [native folder and real-reader acceptance](plans/05_epic01_mvp_reader_acceptance.md).
    Confirm the actual dialog writes BMPs to a chosen desktop folder, then assess representative photos on KCCP-mama.
 2. Editor build and regression commands are `node image-editor/build.mjs --check`,
