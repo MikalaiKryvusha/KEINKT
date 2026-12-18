@@ -4,7 +4,7 @@ const copy = {
   dark: ['Тёмная тема', 'Dark theme'],
   light: ['Светлая тема', 'Light theme'],
   title: ['Фото для читалки', 'Photos for your e-reader'],
-  lead: ['Заставки для Xteink X4 Pro · KCCP-mama', 'Sleep screens for Xteink X4 Pro · KCCP-mama'],
+  lead: ['Заставки для Xteink X4 Pro · KCCP', 'Sleep screens for Xteink X4 Pro · KCCP'],
   collection: ['Подборка', 'Collection'],
   batchTitle: ['Обработка подборки', 'Process the collection'],
   toBatch: ['К обработке →', 'Review and process →'],
