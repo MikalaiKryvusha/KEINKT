@@ -18,7 +18,7 @@ Verify that the selected framing and grayscale treatment survive transfer to KCC
 | Straighten photos with a slider in the crop view | Drag left and right for fine changes, read the current angle, and apply the crop. Reopening retains the angle, and the preview shows the same crop without empty corners. |
 | Offer Russian and English and two interface themes | Switching language updates controls and status text. A fresh session starts with the dark theme. The browser remembers language and theme changes. |
 | Use the Calibrator dark surfaces and the KEINKT brand accent | The dark background and panels match the Calibrator colors. Primary actions, active selections and sliders use the pink from the KEINKT icon in both themes. |
-| Open tone correction after applying the crop | KCCP Krinik is first and selected. It adjusts levels, midtones, shadows, highlights and local contrast to the current crop. The user can preview and apply another filter. |
+| Open tone correction after applying the crop | KCCP Krinik is first and selected. Its pixels match the original Oblivion --recipe5 for the same integer crop and decoded RGB input. The only other choice is KCCP Krinik Auto, which adjusts midtones after the same recipe. |
 | Show the result before saving | Crop and grayscale use the same source region and tone parameters as the exported image. Label the simulated screen as an estimate and compare it with a measured KCCP reference. |
 | Save a KCCP-mama sleep-screen BMP | An independent decoder confirms uncompressed 24-bit output at 800×480 or 480×800. The exact BMP opens in the sleep-screen mode documented for the tested firmware. |
 | Apply the panel correction once | Reference images and a tone ramp show one firmware correction pass. Loading a preview curve leaves the exported bytes unchanged for the same crop and tone. |
@@ -38,7 +38,7 @@ Evidence and source contracts are in the [research notes](../researches/01_image
    adding photos, applying a crop, choosing a tone recipe, and the result of a two-photo batch.
    The rotation label and dark palette follow the owner's final corrections.
 3. **Implement and exercise gallery preparation.** Add a standalone page under `image-editor/`.
-   Cover import, crop, tone recommendation and preview, BMP encoding and folder writes. Use the
+   Cover import, crop, tone selection and preview, BMP encoding and folder writes. Use the
    kept KCCP recipes as reference candidates. Gate: deterministic fixtures pass, the offline
    browser flow writes a batch, and the Calibrator regression suite stays green.
 4. **Accept on KCCP-mama.** Run the device checks above and iterate on the preview and tone defaults.

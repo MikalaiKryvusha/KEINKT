@@ -2,6 +2,7 @@
 
 | Component | Responsibility |
 |---|---|
+| Editor | `image-editor/processing.mjs` crops to grayscale, resizes with Lanczos and applies Oblivion recipe5, optionally followed by Auto. `src/editor.mjs` uses that result for both preview and BMP. Only the preview simulates four shades. |
 | Calibrator UI | File input, demo, manual alignment, results and downloads in English and Russian |
 | Calibrator core | Detect four markers, rectify perspective, sample 33 patches and estimate an inverse tone curve |
 | Panel curve | Represent the correction as 256 indexed values |

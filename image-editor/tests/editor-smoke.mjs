@@ -67,10 +67,27 @@ try {
   // EXIF Orientation 6 turns this landscape JPEG into a portrait after decoding.
   const exif = Buffer.from('ffe1002245786966000049492a0008000000010012010300010000000600000000000000', 'hex');
   const portraitJpeg = Buffer.concat([jpeg.subarray(0, 2), exif, jpeg.subarray(2)]);
+  // Reference chart for KCCP tools/sleep_image.py chart.png out --recipe5.
+  const chart = await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1000;
+    canvas.height = 600;
+    const ctx = canvas.getContext('2d');
+    const pixels = ctx.createImageData(1000, 600);
+    for (let y = 0; y < 600; y++) for (let x = 0; x < 1000; x++) {
+      const i = 4 * (1000 * y + x);
+      pixels.data[i] = x & 255;
+      pixels.data[i + 1] = y & 255;
+      pixels.data[i + 2] = (x ^ y) & 255;
+      pixels.data[i + 3] = 255;
+    }
+    ctx.putImageData(pixels, 0, 0);
+    return canvas.toDataURL().split(',')[1];
+  });
   const files = [
     { name: 'repeated.png', mimeType: 'image/png', buffer: Buffer.from(payloads[0], 'base64') },
     { name: 'repeated.jpg', mimeType: 'image/jpeg', buffer: portraitJpeg },
-    { name: 'different.png', mimeType: 'image/png', buffer: Buffer.from(payloads[0], 'base64') },
+    { name: 'different.png', mimeType: 'image/png', buffer: Buffer.from(chart, 'base64') },
     { name: 'broken.png', mimeType: 'image/png', buffer: Buffer.from('not PNG') }
   ];
   const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.locator('.add-card').click()]);
@@ -78,7 +95,7 @@ try {
   await page.waitForFunction(() => document.querySelectorAll('.card').length === 3);
   await page.locator('#error').waitFor();
 
-  for (const [index, degrees] of [[0, 3.4], [1, -6.2], [2, .5]]) {
+  for (const [index, degrees] of [[0, 3.4], [1, -6.2], [2, 0]]) {
     await page.locator('.card').nth(index).locator('.actions button').first().click();
     await page.locator('#view-crop').waitFor();
     await page.locator('#angle').evaluate((input, value) => {
@@ -87,11 +104,12 @@ try {
     }, degrees);
     await page.locator('#apply-crop').click();
     await page.locator('#view-tone').waitFor();
+    assert.deepEqual(await page.locator('[data-recipe]').evaluateAll(nodes => nodes.map(n => n.dataset.recipe)), ['kccp', 'auto']);
     const firstFilter = page.locator('#recipe-choices button').first();
     assert.equal(await firstFilter.getAttribute('data-recipe'), 'kccp');
     assert.equal(await firstFilter.getAttribute('aria-pressed'), 'true');
     assert.equal(await firstFilter.locator('strong').textContent(), 'KCCP Krinik');
-    if (index === 2) await page.locator('[data-recipe=neutral]').click();
+    if (index === 0) await page.locator('[data-recipe=auto]').click();
     await page.locator('#apply-tone').click();
     await page.locator('#view-gallery').waitFor();
   }
@@ -108,12 +126,12 @@ try {
   await page.locator('.card').first().locator('.actions button').nth(1).click();
   await page.locator('#view-tone').waitFor();
   assert.equal(await page.locator('#preview').evaluate(el => el.width), 800);
-  await page.locator('[data-recipe=kccp]').click();
+  assert.equal(await page.locator('[data-recipe=auto]').getAttribute('aria-pressed'), 'true');
   await page.locator('#apply-tone').click();
   await page.locator('#view-gallery').waitFor();
   await page.locator('.card').nth(2).locator('.actions button').nth(1).click();
   await page.locator('#view-tone').waitFor();
-  assert.equal(await page.locator('[data-recipe=neutral]').getAttribute('aria-pressed'), 'true');
+  assert.equal(await page.locator('[data-recipe=kccp]').getAttribute('aria-pressed'), 'true');
   await page.locator('#apply-tone').click();
   await page.locator('#view-gallery').waitFor();
 
@@ -140,6 +158,14 @@ try {
     return { previous: await sentinel.text(), files };
   });
   assert.deepEqual(output, { previous: 'keep', files: [[0x4d42, 800, 480, 24], [0x4d42, 480, 800, 24], [0x4d42, 800, 480, 24]] });
+  // Ignore header metadata. Compare every BGR pixel against the original converter.
+  const hash = await page.evaluate(async () => {
+    const directory = await navigator.storage.getDirectory();
+    const file = await (await directory.getFileHandle('different.bmp')).getFile();
+    const digest = await crypto.subtle.digest('SHA-256', await file.slice(54).arrayBuffer());
+    return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
+  });
+  assert.equal(hash, '2e0725ead463e75f1d79ff0f2a59fbbd02aed5ea9a5db1ec24adad9a1ac44565');
   assert.deepEqual(pageErrors, []);
   const outputDir = process.argv[2];
   if (outputDir) {

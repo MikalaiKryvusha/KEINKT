@@ -85,10 +85,6 @@ function statusOf(item) {
   return t('cropPending');
 }
 
-function activeRecipe(item, selected = item.recipe) {
-  return selected === 'auto' ? item.suggestion : selected;
-}
-
 function renderGallery() {
   const grid = $('#gallery-list');
   grid.replaceChildren();
@@ -117,7 +113,7 @@ function renderGallery() {
     const description = document.createElement('p');
     description.className = 'meta';
     const size = dimensions(item.settings.orientation).join(' × ');
-    description.textContent = item.ready ? size + ' · ' + t(activeRecipe(item)) : t('tonePending');
+    description.textContent = item.ready ? size + ' · ' + t(item.recipe) : t('tonePending');
     const actions = document.createElement('div');
     actions.className = 'actions';
     const edit = control(t(item.ready ? 'editCrop' : 'startCrop'), () => { location.hash = 'crop/' + item.id; });
@@ -178,17 +174,13 @@ async function importPhoto(file) {
 
 function capture(bitmap, settings) {
   const canvas = document.createElement('canvas');
-  const ctx = drawCrop(canvas, bitmap, settings);
+  drawCrop(canvas, bitmap, settings);
   const { width, height } = canvas;
-  const rgba = ctx.getImageData(0, 0, width, height).data;
-  const gray = luminance(rgba);
-  return { canvas, width, height, rgba, gray, balance: colorBalance(rgba) };
+  return { canvas, width, height, gray: krinikCrop(bitmap, settings) };
 }
 
 function adjustedGray(data, recipe) {
-  if (recipe === 'balance') return data.balance ? luminance(data.rgba, data.balance) : data.gray;
-  const gray = recipe === 'kccp' && data.balance ? luminance(data.rgba, data.balance) : data.gray;
-  return prepareTone(gray, data.width, data.height, recipe);
+  return prepareTone(data.gray, data.width, data.height, recipe);
 }
 
 function renderEink(canvas, data, recipe) {
@@ -215,7 +207,7 @@ function renderEink(canvas, data, recipe) {
 
 function updateThumbnail(item, data) {
   const preview = document.createElement('canvas');
-  renderEink(preview, data, activeRecipe(item));
+  renderEink(preview, data, item.recipe);
   const canvas = document.createElement('canvas');
   const scale = 300 / Math.max(data.width, data.height);
   canvas.width = Math.round(data.width * scale);
@@ -261,15 +253,13 @@ function updateCrop(redraw = false) {
 }
 
 function renderTone() {
-  $('#recipe-title').textContent = t('recommended', { name: t(current.suggestion) });
-  $('#recipe-note').textContent = t(current.suggestion + 'Detail');
   document.querySelectorAll('[data-recipe]').forEach(el => el.setAttribute('aria-pressed', el.dataset.recipe === tone));
   const original = $('#original');
   original.width = frame.width;
   original.height = frame.height;
   original.classList.toggle('tall', frame.width < frame.height);
   original.getContext('2d').drawImage(frame.canvas, 0, 0);
-  renderEink($('#preview'), frame, activeRecipe(current, tone));
+  renderEink($('#preview'), frame, tone);
 }
 
 function renderBatch() {
@@ -405,7 +395,6 @@ $('#apply-crop').addEventListener('click', () => {
   current.settings = draft;
   current.ready = true;
   current.recipe = 'kccp';
-  current.suggestion = suggestTone(prepared.gray, prepared.balance);
   resetOutput(current);
   updateThumbnail(current, prepared);
   location.hash = 'tone/' + current.id;
@@ -465,7 +454,7 @@ async function encodeItem(item) {
   const bitmap = await loadBitmap(item.file);
   try {
     const data = capture(bitmap, item.settings);
-    return encodeBmp(adjustedGray(data, activeRecipe(item)), data.width, data.height);
+    return encodeBmp(adjustedGray(data, item.recipe), data.width, data.height);
   } finally {
     bitmap.close();
   }

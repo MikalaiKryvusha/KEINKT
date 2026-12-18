@@ -100,7 +100,7 @@ To work offline, download [KEINKT-Image-Editor-2.0.0.html](../../releases/downlo
 and open the downloaded file.
 
 1. Add PNG and JPEG files to the gallery with **+**. Frame each photo and straighten it with the rotation slider.
-2. Select **Apply crop** to open tone adjustments. **KCCP Krinik** is selected first and adapts to the shadows, highlights and contrast of the crop.
+2. Select **Apply crop** to open tone adjustments. In the working build, **KCCP Krinik** uses the original Oblivion recipe by default. **KCCP Krinik Auto** also adjusts midtones for the crop.
 3. Choose an output folder and select **Process**. The editor writes one BMP per photo for Xteink X4 Pro with KCCP-mama.
 
 For sequential or random sleep screens, copy the BMPs into the `sleep` folder on the reader's memory card.
@@ -221,7 +221,7 @@ MIT — see [LICENSE](LICENSE).
 и откройте скачанный файл.
 
 1. Добавьте PNG и JPEG в галерею через **+**. Выставьте кадр каждого фото и поправьте поворот ползунком.
-2. Нажмите **Применить кадр**, чтобы перейти к тонокоррекции. Первым выбран **KCCP Krinik**. Фильтр подстраивается под тени, света и контраст кадра.
+2. Нажмите **Применить кадр**, чтобы перейти к тонокоррекции. В рабочей сборке по умолчанию выбран **KCCP Krinik** с исходным рецептом заставок Oblivion. **KCCP Krinik Авто** дополнительно подстраивает полутона под кадр.
 3. Выберите выходную папку и нажмите **Выполнить**. Редактор запишет по одному BMP для каждого фото под Xteink X4 Pro с KCCP-mama.
 
 Для показа заставок по очереди или в случайном порядке скопируйте BMP в папку `sleep` на карте памяти читалки.

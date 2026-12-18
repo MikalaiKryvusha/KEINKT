@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { colorBalance, cropGeometry, dimensions, encodeBmp, luminance, prepareTone, suggestTone } from '../processing.mjs';
+import { autoMidtones, cropGeometry, dimensions, encodeBmp, prepareTone } from '../processing.mjs';
 
 test('centered zero-angle crop keeps the full matching frame', () => {
   for (const orientation of ['wide', 'tall']) {
@@ -57,32 +57,22 @@ test('the 24-bit BMP header and padded bottom-up rows match the expected bytes',
   assert.throws(() => encodeBmp(Uint8Array.of(1), 2, 1), /pixel data/);
 });
 
-function swatches(...tones) {
-  return Uint8Array.from(tones.flatMap(tone => Array(20).fill(tone)));
-}
-
-test('tone recommendations cover narrow, dark, bright and balanced distributions', () => {
-  assert.equal(suggestTone(swatches(95, 110, 125)), 'contrast');
-  assert.equal(suggestTone(swatches(20, 80, 190)), 'shadows');
-  assert.equal(suggestTone(swatches(80, 170, 245)), 'lights');
-  assert.equal(suggestTone(swatches(46, 125, 216)), 'neutral');
+test('Auto preserves shadows and whites, shifts midtones in both directions and never reverses tones', () => {
+  for (const fill of [55, 180]) {
+    const ramp = Uint8Array.from({ length: 1024 }, (_, i) => i < 256 ? i : fill);
+    const result = autoMidtones(ramp);
+    for (let i = 0; i < 256; i++) {
+      if (i <= 32 || i >= 232) assert.equal(result[i], i);
+      if (i) assert.ok(result[i] >= result[i - 1]);
+      assert.ok(Math.abs(result[i] - i) <= 24);
+    }
+    assert.equal(result[132], fill === 55 ? 156 : 108);
+    assert.deepEqual(autoMidtones(prepareTone(ramp, 32, 32, 'kccp')), prepareTone(ramp, 32, 32, 'auto'));
+  }
 });
 
-test('a near-neutral color cast is corrected before grayscale and saturated colors are ignored', () => {
-  const warm = Uint8ClampedArray.of(166, 145, 128, 255, 136, 115, 98, 255, 255, 0, 0, 255);
-  const balance = colorBalance(warm);
-  assert.ok(balance[0] < 1 && balance[2] > 1);
-  assert.notDeepEqual(luminance(warm, balance), luminance(warm));
-  assert.equal(suggestTone(swatches(46, 125, 216), balance), 'balance');
-  assert.equal(colorBalance(Uint8ClampedArray.of(255, 0, 0, 255)), null);
-});
-
-test('the real tone transforms preserve endpoints and change the intended range', () => {
+test('Original recipe preserves endpoints and is deterministic', () => {
   const gray = Uint8Array.of(0, 15, 75, 155, 209, 250, 255);
-  assert.deepEqual(prepareTone(gray, 7, 1, 'neutral'), gray);
-  assert.ok(prepareTone(gray, 7, 1, 'shadows')[1] > gray[1]);
-  assert.ok(prepareTone(gray, 7, 1, 'lights')[4] < gray[4]);
-  assert.deepEqual([...luminance(Uint8Array.of(255, 0, 0, 255, 0, 255, 0, 255))], [76, 150]);
   const results = prepareTone(gray, 7, 1, 'kccp');
   assert.equal(results[0], 0);
   assert.equal(results.at(-1), 255);
@@ -90,7 +80,7 @@ test('the real tone transforms preserve endpoints and change the intended range'
   assert.deepEqual(results, prepareTone(gray, 7, 1, 'kccp'));
 });
 
-test('KCCP Krinik adapts an identical midtone to the overall crop', () => {
+test('KCCP Krinik keeps the fixed recipe5 curve across different surrounds', () => {
   const width = 400;
   const height = 400;
   const center = 200 * width + 200;
@@ -104,7 +94,7 @@ test('KCCP Krinik adapts an identical midtone to the overall crop', () => {
   // Both crops share endpoints and the center's entire blur neighborhood.
   const dark = prepareTone(withSurround(24), width, height, 'kccp');
   const bright = prepareTone(withSurround(230), width, height, 'kccp');
-  assert.ok(dark[center] >= bright[center] + 10, 'the dark crop should retain a brighter middle tone');
+  assert.equal(dark[center], bright[center]);
   for (const result of [dark, bright]) {
     assert.equal(result[0], 0);
     assert.equal(result.at(-1), 255);
