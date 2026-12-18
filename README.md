@@ -46,7 +46,7 @@ is baked into the file too — no npm, nothing fetched at run time. Nothing you 
 | Tool | What it does | State |
 |---|---|---|
 | **KEINKT Calibrator** | Measures how your e-ink screen really shows grays, from phone photos, and gives the reader a correction curve | **1.0.0** — [open](https://mikalaikryvusha.github.io/KEINKT/calibrator/) |
-| **KEINKT Image Editor** | Crops, straightens and prepares a collection of sleep screens | **2.0.0** — [open](https://mikalaikryvusha.github.io/KEINKT/image-editor/) |
+| **KEINKT Image Editor** | Crops, straightens and prepares a collection of sleep screens | **2.1.0** — [open](https://mikalaikryvusha.github.io/KEINKT/image-editor/) |
 
 ### KEINKT Calibrator
 
@@ -96,12 +96,12 @@ of 256 numbers, so other firmwares can adopt it.
 ### KEINKT Image Editor
 
 Open the [Image Editor](https://mikalaikryvusha.github.io/KEINKT/image-editor/) in desktop Chrome or Edge.
-To work offline, download [KEINKT-Image-Editor-2.0.0.html](../../releases/download/v2.0.0/KEINKT-Image-Editor-2.0.0.html)
+To work offline, download [KEINKT-Image-Editor-2.1.0.html](../../releases/download/v2.1.0/KEINKT-Image-Editor-2.1.0.html)
 and open the downloaded file.
 
 1. Add PNG and JPEG files to the gallery with **+**. Frame each photo and straighten it with the rotation slider.
-2. Select **Apply crop** to open tone adjustments. In the working build, **KCCP Krinik** uses the original Oblivion recipe by default. **KCCP Krinik Auto** also adjusts midtones for the crop.
-3. Choose an output folder and select **Process**. The editor writes one BMP per photo for Xteink X4 Pro with KCCP-mama.
+2. Select **Apply crop** to open tone adjustments. **KCCP Krinik** uses the original Oblivion recipe by default. **KCCP Krinik Auto** also adjusts midtone brightness for the crop.
+3. Choose an output folder and select **Process**. The editor writes one BMP per photo for Xteink X4 Pro with KCCP.
 
 For sequential or random sleep screens, copy the BMPs into the `sleep` folder on the reader's memory card.
 
@@ -167,7 +167,7 @@ MIT — see [LICENSE](LICENSE).
 | Инструмент | Что делает | Состояние |
 |---|---|---|
 | **KEINKT Calibrator** | Измеряет по фото, как ваш e-ink экран показывает серые тона, и даёт читалке кривую поправки | **1.0.0** — [открыть](https://mikalaikryvusha.github.io/KEINKT/calibrator/) |
-| **KEINKT Image Editor** | Кадрирует, поворачивает и готовит подборку заставок | **2.0.0** — [открыть](https://mikalaikryvusha.github.io/KEINKT/image-editor/) |
+| **KEINKT Image Editor** | Кадрирует, поворачивает и готовит подборку заставок | **2.1.0** — [открыть](https://mikalaikryvusha.github.io/KEINKT/image-editor/) |
 
 ### KEINKT Calibrator
 
@@ -217,12 +217,12 @@ MIT — see [LICENSE](LICENSE).
 ### KEINKT Image Editor
 
 Откройте [редактор](https://mikalaikryvusha.github.io/KEINKT/image-editor/) в настольном Chrome или Edge.
-Для работы без интернета скачайте [KEINKT-Image-Editor-2.0.0.html](../../releases/download/v2.0.0/KEINKT-Image-Editor-2.0.0.html)
+Для работы без интернета скачайте [KEINKT-Image-Editor-2.1.0.html](../../releases/download/v2.1.0/KEINKT-Image-Editor-2.1.0.html)
 и откройте скачанный файл.
 
 1. Добавьте PNG и JPEG в галерею через **+**. Выставьте кадр каждого фото и поправьте поворот ползунком.
-2. Нажмите **Применить кадр**, чтобы перейти к тонокоррекции. В рабочей сборке по умолчанию выбран **KCCP Krinik** с исходным рецептом заставок Oblivion. **KCCP Krinik Авто** дополнительно подстраивает полутона под кадр.
-3. Выберите выходную папку и нажмите **Выполнить**. Редактор запишет по одному BMP для каждого фото под Xteink X4 Pro с KCCP-mama.
+2. Нажмите **Применить кадр**, чтобы перейти к тонокоррекции. По умолчанию выбран **KCCP Krinik** с исходным рецептом заставок Oblivion. **KCCP Krinik Авто** дополнительно подбирает яркость полутонов для каждого кадра.
+3. Выберите выходную папку и нажмите **Выполнить**. Редактор запишет по одному BMP для каждого фото под Xteink X4 Pro с KCCP.
 
 Для показа заставок по очереди или в случайном порядке скопируйте BMP в папку `sleep` на карте памяти читалки.
 
