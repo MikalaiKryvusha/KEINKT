@@ -28,7 +28,7 @@ Windows simulator configuration and UCRT64 toolchain. The simulator tests use a 
 
 ```powershell
 & '<KCCP>/.pio-venv/Scripts/python.exe' -I image-editor/tests/reference_bmp.py '<KCCP>' '<new-reference-dir>'
-$env:PATH = 'F:/ai_sandbox/msys64/ucrt64/bin;' + $env:PATH
+$env:PATH = 'F:/_devtools/msys64/ucrt64/bin;' + $env:PATH
 node image-editor/tests/reference_sleep.mjs '<simulator-program.exe>' '<new-reference-dir>'
 ```
 
